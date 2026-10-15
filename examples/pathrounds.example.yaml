@@ -1,0 +1,11 @@
+# PathRounds configuration: keys are the CLI option names (dashes or underscores). Relative paths are resolved
+# against this file's folder. Command-line options win.
+site: ../site                 # published folder: manifest.json + round folders (serve it, or publish it with the page)
+private: ../private           # full rows with strata, inclusion probabilities and scores; NEVER inside `site`
+catalog: ../data/slides.json  # {"slides": [{"id", "patient", "split", "path", "mpp"}]}
+slides_dir: ../data/wsi       # catalogue paths are relative to this folder
+candidates: ../data/candidates   # <slide>.npz | .csv | .json with x, y [, prior]
+scores: ../data/models/m1        # <slide>.npy, shape (2, N): ensemble mean and spread, aligned with the candidates
+preds: ../data/preds             # <slide>.json {"points": [[x, y, score], ...], "peak": {...}}
+splits: dev                   # only these splits are ever queued
+seed: 13

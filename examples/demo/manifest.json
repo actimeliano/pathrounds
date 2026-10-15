@@ -1,0 +1,99 @@
+{
+ "schemaVersion": 1,
+ "id": "pathrounds-demo",
+ "title": {
+  "pt": "PathRounds · demonstração",
+  "en": "PathRounds · demo"
+ },
+ "subtitle": {
+  "pt": "Lâminas públicas UVA (CC0)",
+  "en": "Public UVA slides (CC0)"
+ },
+ "credit": {
+  "pt": "Imagens: University of Virginia Dataverse, esofagite eosinofílica, CC0 (doi:10.18130/V3/RYHFBM, doi:10.18130/V3/L7FOWS).",
+  "en": "Images: University of Virginia Dataverse, eosinophilic oesophagitis slides, CC0 (doi:10.18130/V3/RYHFBM, doi:10.18130/V3/L7FOWS)."
+ },
+ "lang": "pt",
+ "storage": {
+  "backend": "auto",
+  "rest": {
+   "base": "api/",
+   "pollMs": 4000
+  }
+ },
+ "rounds": [
+  {
+   "id": "demo",
+   "file": "demo/items.json",
+   "n": 16,
+   "sheets": 1,
+   "created": "2026-10-15",
+   "generator": "demo-subset",
+   "label": {
+    "pt": "demonstração",
+    "en": "demo"
+   },
+   "note": "12 eosinophil crops + 4 yes/no items (2 editable lines) cut from the published rounds r1 and q2"
+  }
+ ],
+ "fieldRounds": [
+  {
+   "id": "fdemo",
+   "file": "fdemo/fields.json",
+   "n": 2,
+   "um": 128.0,
+   "created": "2026-10-15",
+   "label": {
+    "pt": "campos de demonstração",
+    "en": "demo fields"
+   }
+  }
+ ],
+ "tissueRounds": [
+  {
+   "id": "tdemo",
+   "file": "tdemo/items.json",
+   "n": 1,
+   "created": "2026-10-15",
+   "sizeUm": 1000,
+   "label": {
+    "pt": "região de demonstração",
+    "en": "demo region"
+   }
+  }
+ ],
+ "slides": [
+  {
+   "id": "E-09_3",
+   "patient": "E-09",
+   "w": 34560,
+   "h": 34560,
+   "mpp": 0.2304200557616535,
+   "tw": 1000,
+   "th": 1000,
+   "tissueMm2": 2.88,
+   "candidates": 3160,
+   "thumb": "thumbs/E-09_3.jpg",
+   "preds": "preds/E-09_3.json",
+   "doi": "10.18130/V3/RYHFBM"
+  },
+  {
+   "id": "E-122_2",
+   "patient": "E-122",
+   "w": 111360,
+   "h": 20736,
+   "mpp": 0.2304200557616535,
+   "tw": 1000,
+   "th": 186,
+   "tissueMm2": 2.371,
+   "candidates": 6703,
+   "thumb": "thumbs/E-122_2.jpg",
+   "preds": "preds/E-122_2.json",
+   "doi": "10.18130/V3/L7FOWS"
+  }
+ ],
+ "crop": 288,
+ "grid": 8,
+ "mpp": 0.2304200557616535,
+ "cropUm": 66.4
+}

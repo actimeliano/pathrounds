@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "PathRounds: a pathologist-in-the-loop review harness built as a Claude artifact"
+version: 0.1.0
+date-released: 2026-10-15
+license: MIT
+authors:
+  - family-names: "Ramos Pereira De Melo"
+    given-names: "Daniel"
+abstract: >-
+  PathRounds is a review harness for pathology AI: a single-file review page (crop decisions, yes/no checks with
+  editable lines, exhaustive fields marked blind to the model, tissue drawing and grading) that runs as a Claude
+  artifact, in a browser, or behind a self-hosted standard-library server; and a Python package that builds review
+  rounds with known sampling designs (stratified audit with inclusion probabilities, active learning, exhaustive fields,
+  adjudication of discordances) and estimates precision, recall and cell-level sensitivity with Horvitz-Thompson
+  estimators and bootstrap confidence intervals.
+keywords:
+  - pathology
+  - digital pathology
+  - annotation
+  - human-in-the-loop
+  - active learning
+  - Horvitz-Thompson
+  - eosinophilic oesophagitis

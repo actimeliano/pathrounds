@@ -1,0 +1,9 @@
+{
+ "schemaVersion": 1,
+ "splitRule": "by patient, salted hash (pathrounds split --salt <project string>); calibration and test slides are never queued",
+ "slides": [
+  {"id": "S-001_1", "patient": "P-001", "split": "dev", "path": "S-001_1.ndpi", "mpp": 0.2304},
+  {"id": "S-001_2", "patient": "P-001", "split": "dev", "path": "S-001_2.ndpi"},
+  {"id": "S-002", "patient": "P-002", "split": "test", "path": "S-002.svs"}
+ ]
+}

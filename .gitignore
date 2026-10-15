@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Node (browser smoke test)
+node_modules/
+package-lock.json
+
+# Decision stores and private round files: never commit readers' decisions or scores
+.pathrounds/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+private/
+*-full.json
+pathrounds-*.json
+
+# Whole-slide images and local data
+*.ndpi
+*.svs
+*.mrxs
+*.scn
+data/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/

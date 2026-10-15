@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathrounds"
+version = "0.1.0"
+description = "Pathologist-in-the-loop review harness: review rounds, a one-file review page and design-based estimates"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Daniel Ramos Pereira De Melo" }]
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22", "pillow>=9"]
+keywords = ["pathology", "annotation", "active learning", "Horvitz-Thompson", "whole slide images"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+  "Topic :: Scientific/Engineering :: Image Processing",
+]
+
+[project.optional-dependencies]
+openslide = ["openslide-python>=1.2"]
+yaml = ["pyyaml>=6"]
+test = ["pytest>=7"]
+
+[project.scripts]
+pathrounds = "pathrounds.cli:main"
+
+[tool.setuptools]
+packages = ["pathrounds"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["e2e: browser smoke test (needs Node and Playwright; set PATHROUNDS_E2E=1)"]
