@@ -11,7 +11,7 @@ of the Contributor Covenant 2.1.
 ## Reporting
 
 Instances of abusive, harassing or otherwise unacceptable behaviour may be reported to the project maintainer at
-**<contact address to be added before publication>**. All complaints will be reviewed and investigated promptly and
+**drpmdanny@gmail.com**. All complaints will be reviewed and investigated promptly and
 fairly, and the privacy and security of the reporter will be respected.
 
 Do not post patient data, including screenshots of clinical slides, in issues or pull requests. If it happens, contact

@@ -34,3 +34,7 @@ packages = ["pathrounds"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["e2e: browser smoke test (needs Node and Playwright; set PATHROUNDS_E2E=1)"]
+
+[project.urls]
+Homepage = "https://github.com/actimeliano/pathrounds"
+Issues = "https://github.com/actimeliano/pathrounds/issues"

@@ -1,0 +1,1539 @@
+<title>Revisão de eosinófilos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one-screen microscope bench — progress strip on top, dark slide stage in the
+   middle, three decision keys at the bottom; a second view maps every candidate on its slide. */
+:root {
+  --bg: #f5f4f7;
+  --panel: #ffffff;
+  --fg: #1f1b24;
+  --muted: #69627a;
+  --line: #e0dbe6;
+  --stage: #19161e;
+  --stage-fg: #e9e5ef;
+  --eos: #b8345d;
+  --eos-soft: #f6dde5;
+  --hema: #3f4597;
+  --hema-soft: #dfe0f3;
+  --unsure: #7b7489;
+  --unsure-soft: #ebe8ef;
+  --gran: #b5651d;
+  --gran-soft: #f6e6d6;
+  --warn: #9a5b00;
+  --font-ui: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131117; --panel: #1c1922; --fg: #ece8f1; --muted: #a59eb1; --line: #2e2936;
+    --stage: #0b0a0e; --stage-fg: #e9e5ef;
+    --eos: #e26b90; --eos-soft: #3a1c27; --hema: #9095e8; --hema-soft: #22234a;
+    --unsure: #a7a0b4; --unsure-soft: #2a2631; --warn: #e0a24a; color-scheme: dark;
+    --gran: #e3a066; --gran-soft: #3a2a1c;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131117; --panel: #1c1922; --fg: #ece8f1; --muted: #a59eb1; --line: #2e2936;
+  --stage: #0b0a0e; --stage-fg: #e9e5ef;
+  --eos: #e26b90; --eos-soft: #3a1c27; --hema: #9095e8; --hema-soft: #22234a;
+  --unsure: #a7a0b4; --unsure-soft: #2a2631; --warn: #e0a24a; color-scheme: dark;
+  --gran: #e3a066; --gran-soft: #3a2a1c;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 15px; }
+.app { min-height: 100%; display: flex; flex-direction: column; gap: 12px; padding-inline: 16px; padding-block: 12px 16px; max-width: 980px; margin: 0 auto; box-sizing: border-box; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.brand h1 { font-size: 18px; margin: 0; letter-spacing: 0.01em; text-wrap: balance; }
+.brand .sub { color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.tabs button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+.counts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-data); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.counts b { color: var(--fg); font-weight: 500; }
+.chip { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.sw.eos { background: var(--eos); } .sw.not { background: var(--hema); } .sw.unsure { background: var(--unsure); } .sw.gran { background: var(--gran); }
+.bar { height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--fg); transition: width .3s; }
+</style>
+<style>
+.review { display: flex; flex-direction: column; align-items: center; gap: 12px; flex: 1; }
+.stage { position: relative; width: min(100%, calc(100dvh - 300px), 640px); min-width: 240px; aspect-ratio: 1; max-width: 100%; background: var(--stage); border-radius: 6px; overflow: hidden; touch-action: manipulation; }
+.stage .img { position: absolute; inset: 0; background-repeat: no-repeat; background-size: 800% 800%; image-rendering: auto; }
+.stage svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage svg.qline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; touch-action: none; }
+.stage svg.qline.drawing { pointer-events: auto; cursor: crosshair; }
+.qfix { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.qfix .tool[aria-pressed="true"] { background: var(--hema); color: #fff; border-color: var(--hema); }
+.qfix .lab { font-size: 12.5px; color: var(--muted); margin-right: 2px; }
+.stage .meta { position: absolute; left: 8px; top: 8px; font-family: var(--font-data); font-size: 11.5px; color: var(--stage-fg); background: rgba(10,9,13,.55); padding: 3px 7px; border-radius: 4px; }
+.stage .scale { position: absolute; left: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 3px; font-family: var(--font-data); font-size: 11px; color: var(--stage-fg); text-shadow: 0 0 3px #000; }
+.stage .scale i { display: block; height: 3px; background: var(--stage-fg); box-shadow: 0 0 2px #000; }
+.stage .mode { position: absolute; right: 8px; top: 8px; font-family: var(--font-data); font-size: 11px; color: var(--stage-fg); background: rgba(10,9,13,.55); padding: 3px 7px; border-radius: 4px; }
+.stage .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--stage-fg); font-size: 13px; }
+.flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.tool { font: inherit; font-size: 13.5px; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+.tool[aria-pressed="true"] { border-color: var(--fg); }
+.tool kbd, .d kbd { font-family: var(--font-data); font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; margin-left: 6px; }
+.decide { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: min(100%, 640px); }
+.decide .eos, .decide .not { grid-column: span 3; }
+.decide .gran, .decide .few, .decide .gfree { grid-column: span 2; }
+.d { font: inherit; font-weight: 700; font-size: 17px; min-height: 64px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; text-align: center; line-height: 1.15; padding: 8px; }
+.d.eos { background: var(--eos); color: #fff; }
+.d.not { background: var(--hema-soft); color: var(--hema); border-color: var(--hema); }
+.d.unsure { background: var(--unsure-soft); color: var(--fg); border-color: var(--line); font-size: 15px; }
+.d.gran, .d.gfree, .d.few { background: var(--gran-soft); color: var(--fg); border-color: var(--gran); font-size: 14px; font-weight: 700; min-height: 54px; }
+.d.few { background: var(--unsure-soft); border-color: var(--unsure); }
+.d.eos kbd { color: #fff; border-color: rgba(255,255,255,.5); }
+.d:active { transform: translateY(1px); }
+.d:disabled { opacity: .45; cursor: default; }
+button:focus-visible, .tool:focus-visible { outline: 3px solid var(--hema); outline-offset: 2px; }
+.status { font-size: 13px; color: var(--muted); text-align: center; margin: 0; min-height: 1.3em; }
+.status.warn { color: var(--warn); }
+.done-card { width: min(100%, 640px); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+.done-card h2 { margin: 0; font-size: 18px; }
+.done-card p { margin: 0; color: var(--muted); max-width: 60ch; }
+.slides { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.scard { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.scard header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.scard h3 { margin: 0; font-size: 15px; font-family: var(--font-data); font-weight: 500; }
+.scard .facts { font-family: var(--font-data); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; font-variant-numeric: tabular-nums; }
+.thumbwrap { position: relative; background: #fff; border-radius: 4px; overflow: hidden; }
+.thumbwrap img { display: block; width: 100%; height: auto; }
+.thumbwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.note { font-size: 13px; color: var(--muted); max-width: 70ch; margin: 0; }
+.fview { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.fhead { width: min(100%, 720px); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; }
+.fhead b { font-family: var(--font-data); font-weight: 500; font-variant-numeric: tabular-nums; }
+.fview .note { width: min(100%, 720px); }
+.fstage { position: relative; width: min(100%, 720px, calc(100dvh - 330px)); min-width: 260px; aspect-ratio: 1; background: var(--stage); border-radius: 6px; overflow: auto; touch-action: manipulation; overscroll-behavior: contain; }
+.fwrap { position: relative; width: 100%; aspect-ratio: 1; cursor: crosshair; }
+.fwrap img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.fwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fstage .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--stage-fg); font-size: 13px; pointer-events: none; }
+.fmain { width: min(100%, 720px); }
+.fsum { font-family: var(--font-data); font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.subbar { width: min(100%, 640px); display: flex; flex-direction: column; gap: 8px; background: var(--hema-soft); border: 2px solid var(--hema); border-radius: 8px; padding: 10px; box-sizing: border-box; }
+.subq { margin: 0; font-weight: 700; color: var(--hema); font-size: 15px; }
+.subq span { font-weight: 400; color: var(--muted); font-size: 13px; }
+.subgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.s { font: inherit; font-weight: 700; font-size: 14px; min-height: 52px; border-radius: 8px; border: 1.5px solid var(--hema); background: var(--panel); color: var(--fg); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; text-align: center; line-height: 1.15; padding: 6px; }
+.s kbd { font-family: var(--font-data); font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; margin-left: 6px; }
+.s:active { transform: translateY(1px); }
+.subnote { display: flex; gap: 8px; }
+.subnote input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 6px; border: 1.5px solid var(--hema); background: var(--panel); color: var(--fg); }
+.subrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.subrow .hint { font-size: 12.5px; color: var(--muted); }
+.tview { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tview .fhead, .tview .note, .tview > .bar, .tview .fsum { width: min(100%, 900px); }
+.tmodes { width: min(100%, 900px); display: flex; flex-direction: column; gap: 6px; }
+.tgroup { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tlab { font-size: 12.5px; color: var(--muted); min-width: 64px; }
+.tm { font: inherit; font-size: 13.5px; background: var(--panel); color: var(--fg); border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+.tm[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); font-weight: 700; }
+.tm i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1.5px rgba(0,0,0,.35); }
+.tm i.ln { width: 18px; height: 4px; border-radius: 2px; }
+.tm i.pap { border-radius: 2px; transform: rotate(45deg); width: 10px; height: 10px; }
+.tstage { width: min(100%, 900px, calc(100dvh - 260px)); }
+.tgrades { width: min(100%, 900px); display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; box-sizing: border-box; }
+.trow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.trow > span { font-size: 13.5px; min-width: 210px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.seg button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--hema); color: #fff; border-color: var(--hema); }
+.tnote { width: 100%; font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); box-sizing: border-box; }
+.tdef { font-size: 13px; color: var(--muted); }
+.tdef ul { margin: 6px 0 0; padding-left: 18px; }
+.tbtns { width: min(100%, 900px); display: flex; flex-wrap: wrap; gap: 8px; }
+.tbtns .fmain { flex: 1; min-width: 220px; }
+@media (max-width: 520px) {
+  .trow > span { min-width: 100%; }
+  .subgrid { grid-template-columns: repeat(2, 1fr); }
+  .s { font-size: 13px; }
+  .s kbd { display: none; }
+  .d { font-size: 15px; min-height: 58px; }
+  .d.unsure { font-size: 13.5px; }
+  .d.gran, .d.gfree, .d.few { font-size: 12.5px; padding: 6px; }
+  .tool kbd, .d kbd { display: none; }
+  .stage { width: 100%; }
+  .fstage { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .bar > i, .flash { transition: none; } }
+</style>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Revisão de eosinófilos</h1>
+      <span class="sub" id="sub">Lâminas públicas UVA · a carregar…</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabReview" aria-selected="true">Rever</button>
+      <button role="tab" id="tabFields" aria-selected="false" hidden>Campos</button>
+      <button role="tab" id="tabTissue" aria-selected="false" hidden>Tecido</button>
+      <button role="tab" id="tabSlides" aria-selected="false">Lâminas</button>
+    </div>
+  </header>
+  <div class="counts" id="counts" aria-live="polite" data-crops>
+    <span class="chip">Revistos <b id="cDone">0</b>/<b id="cTotal">0</b></span>
+    <span class="chip"><span class="sw eos"></span>Eosinófilo <b id="cEos">0</b></span>
+    <span class="chip"><span class="sw not"></span>Não é <b id="cNot">0</b></span>
+    <span class="chip"><span class="sw gran"></span>Grânulos sem núcleo <b id="cGran">0</b></span>
+    <span class="chip"><span class="sw unsure"></span>Dúvida <b id="cUns">0</b></span>
+    <span class="chip">Ronda <b id="cRound">—</b></span>
+    <span class="chip">Sessão <b id="cRate">—</b></span>
+  </div>
+  <div class="bar" data-crops><i id="barFill"></i></div>
+
+  <section class="review" id="viewReview">
+    <details class="note" style="width:min(100%,640px)"><summary>Como decidir (5 botões)</summary>Decide só a célula no centro do anel. «Eosinófilo»: núcleo visível e grânulos. «Célula granular sem núcleo»: grânulos organizados como o citoplasma de uma célula, sem núcleo no plano. «Grânulos dispersos»: grânulos soltos (desgranulação). «Poucos grânulos»: há núcleo, mas os grânulos não chegam para decidir. Depois de «Não é» aparece uma pergunta opcional sobre o que é (pavimentosa granular, ponte ou limite celular, eritrócitos, estroma fibrilar, outra célula inflamatória, ou «Outro…» com texto livre); Enter segue sem tipo. Eosinófilos no córion contam como «Eosinófilo». «Mais contexto» mostra uma área duas vezes maior.</details>
+    <div class="stage" id="stage">
+      <div class="img" id="img"></div>
+      <svg class="ring" id="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="10.5" fill="none" stroke="#000" stroke-opacity=".55" stroke-width=".9"/>
+        <circle cx="50" cy="50" r="10.5" fill="none" stroke="#fff" stroke-width=".45" stroke-dasharray="2 1.6"/>
+      </svg>
+      <svg class="qline" id="qLine" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="meta" id="meta"></div>
+      <div class="mode" id="mode">66 µm</div>
+      <div class="scale"><i id="scaleBar" style="width:60px"></i><span>10 µm</span></div>
+      <div class="flash" id="flash"></div>
+      <div class="loading" id="loading">A carregar recortes…</div>
+    </div>
+    <div class="tools">
+      <button class="tool" id="ctxBtn" aria-pressed="false">Mais contexto<kbd>C</kbd></button>
+      <button class="tool" id="ringBtn" aria-pressed="true">Anel<kbd>R</kbd></button>
+      <button class="tool" id="undoBtn" disabled>Desfazer<kbd>Z</kbd></button>
+      <button class="tool" id="otherBtn">Outra dúvida<kbd>6</kbd></button>
+    </div>
+    <div class="decide" id="decide">
+      <button class="d eos" data-l="eos">Eosinófilo<kbd>1</kbd></button>
+      <button class="d not" data-l="not">Não é<kbd>2</kbd></button>
+      <button class="d gran" data-l="gran_cell" title="Grânulos organizados como o citoplasma de uma célula, sem núcleo visível">Célula granular sem núcleo<kbd>3</kbd></button>
+      <button class="d gfree" data-l="gran_free" title="Grânulos soltos, dispersos (desgranulação)">Grânulos dispersos<kbd>4</kbd></button>
+      <button class="d few" data-l="fewgran" title="Há núcleo, mas os grânulos não chegam para dizer que é eosinófilo">Poucos grânulos para decidir<kbd>5</kbd></button>
+    </div>
+    <div class="subbar qbar" id="qBar" hidden>
+      <p class="subq" id="qText"></p>
+      <div class="decide">
+        <button class="d eos" data-q="yes">Sim<kbd>1</kbd></button>
+        <button class="d not" data-q="no">Não<kbd>2</kbd></button>
+      </div>
+      <div class="subrow"><span class="hint" id="qHint"></span><button class="tool" id="qUnsure">Não sei<kbd>6</kbd></button></div>
+      <div class="qfix" id="qFix" hidden>
+        <span class="lab">Corrigir:</span>
+        <button class="tool" id="qDraw" aria-pressed="false" title="Desenha por cima da imagem a linha como deve ser">Desenhar a linha certa<kbd>D</kbd></button>
+        <button class="tool" id="qSave" hidden>Guardar correção<kbd>Enter</kbd></button>
+        <button class="tool" id="qClear" hidden>Limpar<kbd>Esc</kbd></button>
+      </div>
+      <div class="qfix" id="qKind" hidden>
+        <span class="lab">Linha no sítio certo, mas é:</span>
+        <button class="tool" data-kind="surf">Superfície<kbd>3</kbd></button>
+        <button class="tool" data-kind="bm">Base / interface com o córion<kbd>4</kbd></button>
+        <button class="tool" data-kind="bz">Topo da camada basal<kbd>5</kbd></button>
+        <button class="tool" data-kind="none" title="Borda de corte, artefacto: não devia haver linha aqui">Não devia haver linha<kbd>7</kbd></button>
+      </div>
+    </div>
+    <div class="subbar" id="subBar" hidden>
+      <p class="subq">Não é eosinófilo. O que é? <span>Opcional: ajuda a treinar os confundidores.</span></p>
+      <div class="subgrid" id="subGrid">
+        <button class="s" data-s="squam" title="Citoplasma granular de célula pavimentosa">Pavimentosa granular<kbd>1</kbd></button>
+        <button class="s" data-s="bridge" title="Pontes intercelulares ou limite entre células pavimentosas">Ponte / limite celular<kbd>2</kbd></button>
+        <button class="s" data-s="rbc" title="Eritrócitos, sobretudo quando estão juntos">Eritrócitos<kbd>3</kbd></button>
+        <button class="s" data-s="stroma" title="Estroma, mesênquima fibrilar">Estroma fibrilar<kbd>4</kbd></button>
+        <button class="s" data-s="inflam" title="Linfócito, neutrófilo, mastócito ou outra célula inflamatória">Outra célula inflamatória<kbd>5</kbd></button>
+        <button class="s" data-s="muscle" title="Músculo liso (muscular da mucosa)">Músculo liso<kbd>7</kbd></button>
+        <button class="s" data-s="other" id="subOther" title="Escreve o que é">Outro…<kbd>6</kbd></button>
+      </div>
+      <form class="subnote" id="subForm" hidden>
+        <input id="subText" type="text" maxlength="160" placeholder="O que é? (ex.: mastócito, núcleo apoptótico, pigmento)" autocomplete="off" enterkeyhint="done">
+        <button class="tool" type="submit">Guardar</button>
+      </form>
+      <div class="subrow">
+        <span class="hint">O «Não é» já ficou guardado.</span>
+        <button class="tool" id="subSkip">Seguir sem tipo<kbd>Enter</kbd></button>
+      </div>
+    </div>
+    <p class="status" id="status">A ligar à base de dados…</p>
+    <div class="done-card" id="doneCard" hidden>
+      <h2>Ronda concluída</h2>
+      <p>Todas as decisões ficaram guardadas. Diz ao Claude para treinar o modelo e preparar a ronda seguinte; os novos recortes aparecem aqui.</p>
+    </div>
+  </section>
+
+  <section class="fview" id="viewFields" hidden>
+    <div class="fhead">
+      <span>Campo <b id="fNum">–</b> de <b id="fTot">–</b> · concluídos <b id="fDoneN">0</b></span>
+      <span class="fsum" id="fInfo"></span>
+    </div>
+    <div class="bar" style="width:min(100%,720px)"><i id="fBar"></i></div>
+    <p class="note" id="fHint"></p>
+    <div class="fstage" id="fStage">
+      <div class="fwrap" id="fWrap"><img id="fImg" alt="Campo de grande ampliação para marcar eosinófilos"><svg id="fSvg" aria-hidden="true"></svg></div>
+      <div class="loading" id="fLoading">A carregar campo…</div>
+    </div>
+    <div class="tools">
+      <button class="tool" id="fZoom" aria-pressed="false">Ampliar<kbd>A</kbd></button>
+      <button class="tool" id="fUndo" disabled>Desfazer<kbd>Z</kbd></button>
+      <button class="tool" id="fSkip">Não avaliável<kbd>S</kbd></button>
+      <button class="tool" id="fPrev" disabled>Campo anterior</button>
+    </div>
+    <button class="d eos fmain" id="fDone">Concluir campo<kbd>Enter</kbd></button>
+    <p class="status" id="fStatus"></p>
+    <div class="done-card" id="fDoneCard" hidden>
+      <h2>Campos concluídos</h2>
+      <p>Todos os campos desta série ficaram guardados. São a referência para medir a sensibilidade e a precisão reais do modelo, célula a célula.</p>
+    </div>
+  </section>
+
+  <section class="tview" id="viewTissue" hidden>
+    <div class="fhead">
+      <span>Região <b id="tNum">–</b> de <b id="tTot">–</b> · concluídas <b id="tDoneN">0</b></span>
+      <span class="fsum" id="tInfo"></span>
+    </div>
+    <div class="bar"><i id="tBar"></i></div>
+    <details class="note tdef"><summary>Como desenhar e o que conta</summary>
+      <ul>
+        <li><b>Superfície</b>: o bordo luminal do epitélio. <b>Base do epitélio / membrana basal</b>: a base do epitélio, com ou sem córion por baixo; à volta de uma papila cortada transversalmente faz um contorno fechado (o último ponto junto ao primeiro). <b>Topo da camada basal</b>: a linha onde acabam as células basais (núcleos a menos de um diâmetro uns dos outros), do lado da superfície; é a que dá a % de hiperplasia basal. Toca ponto a ponto e carrega em «Terminar linha». Podes fazer várias linhas de cada tipo.</li>
+        <li><b>Ponta de papila</b>: marca a ponta das papilas mais altas; a altura sai em % da espessura.</li>
+        <li><b>Toques de tecido</b> (epitélio, córion, músculo liso, eritrócitos, outro): uns 3–10 por tipo presente, espalhados. Servem para treinar o mapa de tecido.</li>
+        <li><b>Editar</b>: arrasta um vértice para o corrigir; toca numa linha para a selecionar e apagar; toca num ponto para o retirar.</li>
+        <li><b>Espongiose (EoEHSS)</b>: grau pela ampliação a que se veem as pontes intercelulares (1 = só a 400×, 2 = a 200×, 3 = a 100×); extensão em terços do epitélio. Giordano 2026 pede ainda «pequenos/grandes».</li>
+        <li>Quando houver propostas do modelo aparecem a tracejado: «Aceitar propostas» copia-as para corrigires. Os círculos tracejados são o que o modelo acha que são eritrócitos (vermelho) e queratinócitos granulares (verde-lima, pavimentosas de citoplasma granular que se confundem com eosinófilos); retira os errados em «Editar / apagar» e acrescenta os que faltam.</li>
+        <li>Os quadrados amarelos são os eosinófilos que o modelo deteta (botão «Eosinófilos do modelo»). Os quadrados brancos tracejados são campos de grande ampliação já marcados nesta zona.</li>
+      </ul>
+    </details>
+    <div class="tmodes" id="tModes">
+      <div class="tgroup"><span class="tlab">Linhas</span>
+        <button class="tm" data-m="surf"><i class="ln" style="background:#19e3ff"></i>Superfície</button>
+        <button class="tm" data-m="bm"><i class="ln" style="background:#ffd400"></i>Base do epitélio / membrana basal</button>
+        <button class="tm" data-m="bz"><i class="ln" style="background:#ff7a00"></i>Topo da camada basal</button>
+        <button class="tm" data-m="pap"><i class="pap" style="background:#111"></i>Ponta de papila</button>
+      </div>
+      <div class="tgroup"><span class="tlab">Tecido</span>
+        <button class="tm" data-m="epi"><i style="background:#00e676"></i>Queratinócito</button>
+        <button class="tm" data-m="lp"><i style="background:#ff4fd8"></i>Córion</button>
+        <button class="tm" data-m="muscle"><i style="background:#b388ff"></i>Músculo liso</button>
+        <button class="tm" data-m="rbc"><i style="background:#ff1744"></i>Eritrócitos</button>
+        <button class="tm" data-m="squam"><i style="background:#c6ff00"></i>Pavimentosa granular (parece eos)</button>
+        <button class="tm" data-m="other"><i style="background:#ffffff"></i>Outro</button>
+        <button class="tm" data-m="edit">Editar / apagar</button>
+      </div>
+    </div>
+    <div class="fstage tstage" id="tStage">
+      <div class="fwrap" id="tWrap"><img id="tImg" alt="Região de cerca de 1 mm para desenhar o epitélio"><svg id="tSvg" aria-hidden="true"></svg></div>
+      <div class="loading" id="tLoading">A carregar região…</div>
+    </div>
+    <div class="tools">
+      <button class="tool" id="tEnd" disabled>Terminar linha<kbd>Enter</kbd></button>
+      <button class="tool" id="tDelLine" disabled>Apagar linha</button>
+      <button class="tool" id="tGlue" aria-pressed="true" title="Ao terminar uma linha de superfície ou de base, encosta-a à margem real do epitélio (Desfazer repõe o desenho)">Colar às margens</button>
+      <button class="tool" id="tGlueSel" disabled title="Encosta a linha escolhida à margem do epitélio">Colar esta linha<kbd>G</kbd></button>
+      <button class="tool" id="tUndo" disabled>Desfazer<kbd>Z</kbd></button>
+      <button class="tool" id="tZoom">Ampliar ×1</button>
+      <button class="tool" id="tModel" aria-pressed="true">Eosinófilos do modelo</button>
+      <button class="tool" id="tKer" aria-pressed="false">Queratinócitos do modelo</button>
+      <button class="tool" id="tAccept" hidden>Aceitar propostas</button>
+    </div>
+    <p class="fsum" id="tMeasure"></p>
+    <div class="tgrades" id="tGrades">
+      <div class="trow"><span>Espongiose · grau (EoEHSS)</span><div class="seg" data-g="disG">
+        <button data-v="0">0 ausente</button><button data-v="1">1 · só a 400×</button><button data-v="2">2 · a 200×</button><button data-v="3">3 · a 100×</button><button data-v="na">não avaliável</button></div></div>
+      <div class="trow"><span>Espongiose · extensão</span><div class="seg" data-g="disS">
+        <button data-v="0">0 ausente</button><button data-v="1">≤ ⅓</button><button data-v="2">⅓–⅔</button><button data-v="3">&gt; ⅔</button></div></div>
+      <div class="trow"><span>Espaços intercelulares (Giordano)</span><div class="seg" data-g="disZ">
+        <button data-v="small">pequenos</button><button data-v="large">grandes</button></div></div>
+      <div class="trow"><span>Alterações do epitélio superficial</span><div class="seg" data-g="sea">
+        <button data-v="0">ausentes</button><button data-v="1">presentes</button><button data-v="na">não avaliável</button></div></div>
+      <div class="trow"><span>Fibrose do córion</span><div class="seg" data-g="lpf">
+        <button data-v="0">ausente</button><button data-v="1">presente</button><button data-v="na">não avaliável</button></div></div>
+      <input class="tnote" id="tNote" type="text" maxlength="300" placeholder="Nota (opcional): o que mais vês nesta região" autocomplete="off">
+    </div>
+    <div class="tbtns">
+      <button class="d eos fmain" id="tDone">Concluir região</button>
+      <button class="tool" id="tSkip">Não avaliável</button>
+      <button class="tool" id="tPrev" disabled>Região anterior</button>
+    </div>
+    <p class="status" id="tStatus"></p>
+    <div class="done-card" id="tDoneCard" hidden>
+      <h2>Regiões concluídas</h2>
+      <p>Os desenhos e os graus ficaram guardados. Diz ao Claude para treinar o mapa de epitélio; as próximas regiões chegam com propostas para validares.</p>
+    </div>
+  </section>
+
+  <section id="viewSlides" hidden>
+    <div class="tools" style="margin-bottom:10px;justify-content:flex-start">
+      <button class="tool" id="modeModel" aria-pressed="true">Deteções do modelo</button>
+      <button class="tool" id="modeReview" aria-pressed="false">Pontos de revisão</button>
+    </div>
+    <div class="legend" style="margin-bottom:10px">
+      <span class="chip"><span class="sw eos"></span>Eosinófilo</span>
+      <span class="chip"><span class="sw not"></span>Não é</span>
+      <span class="chip"><span class="sw gran"></span>Grânulos sem núcleo</span>
+      <span class="chip"><span class="sw unsure"></span>Dúvida</span>
+      <span class="chip only-review"><span class="sw" style="background:#fff;border:1.5px solid #333"></span>Por rever</span>
+      <span class="chip only-model"><span class="sw" style="background:#f2b705;border-radius:1px;width:6px;height:6px"></span>Deteção do modelo</span>
+      <span class="chip only-model"><span class="sw" style="background:transparent;border:1.5px dashed var(--fg)"></span>Campo de maior densidade (HPF)</span>
+    </div>
+    <p class="note only-model" style="margin-bottom:12px">Cada ponto amarelo é uma célula que o modelo atual chama eosinófilo, em todo o tecido; o círculo tracejado é o campo de grande ampliação (0,24 mm²) com mais deteções. As tuas decisões aparecem por cima, a cor. Modelo híbrido, limiar 0,5 (nos campos, falsos e falhas quase se compensam, por isso a contagem não é enviesada; cerca de 1 em cada 10 pontos é falso). Na lâmina inteira há mais falsos, sobretudo grânulos dispersos, e a ronda r5 está a medi-los. As lâminas E-110, E-114_3, E-117_E, E-131 e E-142_4 nunca entraram nos campos de treino (são a série f3). A contagem junta epitélio e córion.</p>
+    <p class="note only-review" style="margin-bottom:12px" hidden>Cada lâmina mostra os candidatos das rondas de revisão no sítio onde estão; toca num ponto para o abrir e decidir de novo.</p>
+    <div class="slides" id="slideGrid"></div>
+  </section>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const LS = "eosReview.v1";
+  const S = {
+    m: null, items: [], byId: new Map(), labels: new Map(), cur: null, forced: null,
+    ctx: false, ring: true, history: [], shownAt: 0, db: null, uid: null,
+    docs: new Set(), pending: [], flushing: false, session: 0, view: "review", G: 8, slideMode: "model", subFor: null
+  };
+  const LABEL = { eos: "Eosinófilo", not: "Não é", unsure: "Não consigo decidir", gran_cell: "Célula granular sem núcleo",
+                  gran_free: "Grânulos dispersos", fewgran: "Poucos grânulos para decidir", yes: "Sim", no: "Não",
+                  fix: "Linha corrigida", kind: "Outro tipo de linha" };
+  const LCOL = { surf: "#19e3ff", bm: "#ffd400", bz: "#ff7a00" };
+  const QTEXT = { kerat: "A célula no centro do anel é um queratinócito?", rbc: "No centro do anel há eritrócitos?",
+    lp: "O centro do anel é córion (estroma com fibroblastos, vasos)?",
+    line: { surf: "A linha azul segue bem a superfície do epitélio?", bm: "A linha amarela segue bem a base do epitélio (interface com o córion ou bordo basal)?", bz: "A linha laranja segue bem o topo da camada basal?" } };
+  const QHINT = { kerat: "Qualquer célula epitelial pavimentosa conta, granular ou não; eosinófilo, linfócito ou outra coisa = Não.", rbc: "Basta um eritrócito no anel.", lp: "Vista a 132 µm; «Mais contexto» mostra 264 µm.", line: "Responde pela linha perto do centro; vista a 132 µm." };
+  const SUB = { squam: "pavimentosa granular", bridge: "ponte / limite celular", rbc: "eritrócitos", stroma: "estroma fibrilar",
+                inflam: "outra célula inflamatória", muscle: "músculo liso", other: "outro" };
+  const SUBKEYS = ["squam", "bridge", "rbc", "stroma", "inflam", "other", "muscle"];
+  function labelText(r) {
+    if (!r || !LABEL[r.l]) return "";
+    let s = LABEL[r.l];
+    if (r.sub) s += ` (${r.sub === "other" && r.note ? r.note : SUB[r.sub] || r.sub})`;
+    return s;
+  }
+
+  function status(msg, warn) { const el = $("status"); el.textContent = msg; el.classList.toggle("warn", !!warn); }
+  function isDone(id) { const r = S.labels.get(id); return !!(r && r.l && r.l !== "undone"); }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function saveLocal() {
+    try { localStorage.setItem(LS, JSON.stringify({ pending: S.pending, labels: [...S.labels] })); } catch (e) {}
+  }
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(LS); if (!raw) return;
+      const o = JSON.parse(raw);
+      (o.labels || []).forEach(([id, r]) => { if (S.byId.has(id)) S.labels.set(id, r); });
+      S.pending = (o.pending || []).filter((p) => S.byId.has(p.id));
+    } catch (e) {}
+  }
+
+  async function boot() {
+    try {
+      const res = await fetch("manifest.json");
+      S.m = await res.json();
+    } catch (e) { status("Não consegui ler a lista de candidatos. Recarrega a página.", true); return; }
+    S.G = S.m.grid || 8;
+    for (const r of S.m.rounds) {
+      const its = await (await fetch(r.file)).json();
+      its.forEach((it) => { it.r = r.id; S.items.push(it); S.byId.set(it.id, it); });
+    }
+    const rounds = S.m.rounds.map((r) => r.id).join(", ");
+    let sub = `Lâminas públicas UVA · ${S.m.slides.length} lâminas · rondas ${rounds}`;
+    if (S.m.model && S.m.model.summary) sub += ` · ${S.m.model.summary}`;
+    else if (S.m.model) sub += ` · modelo treinado em ${S.m.model.labels} decisões tuas (AUPRC ${String(S.m.model.auprc).replace(".", ",")})`;
+    $("sub").textContent = sub;
+    loadLocal();
+    buildSlides(); setSlideMode(S.slideMode);
+    counts();
+    next();
+    await fBoot();
+    await tBoot();
+    try { const v = localStorage.getItem("eosReview.view"); if (v === "fields" && F.list.length) setView("fields"); } catch (_) {}
+    connect();
+  }
+
+  async function connect() {
+    const use = window.claude && window.claude.use ? window.claude.use.bind(window.claude) : null;
+    const [db, user] = use ? await Promise.all([use("db"), use("user")]) : [null, null];
+    S.uid = (user && (await user.id())) || "anon";
+    if (!db) {
+      status("Esta vista não chega à base de dados: as decisões ficam neste aparelho e sobem quando abrires a página no Claude.", true);
+      return;
+    }
+    S.db = db;
+    fSubscribe();
+    tSubscribe();
+    db.collection("labels").where("by", "==", S.uid).onSnapshot((snap) => {
+      snap.docs.forEach((d) => {
+        S.docs.add(d.id);
+        const items = (d.data() || {}).items || {};
+        for (const [id, rec] of Object.entries(items)) {
+          const cur = S.labels.get(id);
+          if (!cur || (rec.t || 0) >= (cur.t || 0)) S.labels.set(id, rec);
+        }
+      });
+      counts(); drawDots();
+      if (!S.cur) next();
+      if (!S.pending.length) status("Ligado · cada clique fica guardado na base de dados.", false);
+      flush();
+    }, (err) => status(`A base de dados deixou de responder (${err.code}). Recarrega a página.`, true));
+  }
+
+  async function flush() {
+    if (!S.db || S.flushing || !S.pending.length) return;
+    S.flushing = true;
+    try {
+      while (S.pending.length) {
+        const docId = S.pending[0].docId;
+        const group = S.pending.filter((p) => p.docId === docId);
+        const patch = {};
+        group.forEach((p) => { patch[p.id] = p.rec; });
+        const ref = S.db.collection("labels").doc(docId);
+        if (!S.docs.has(docId)) { const g = await ref.get(); if (g.exists) S.docs.add(docId); }
+        if (S.docs.has(docId)) {
+          await ref.update({ items: patch, updated: Date.now() });
+        } else {
+          await ref.set({ by: S.uid, round: group[0].round, items: patch, updated: Date.now() });
+          S.docs.add(docId);
+        }
+        S.pending = S.pending.filter((p) => !group.includes(p));
+        saveLocal();
+      }
+      status("Guardado.", false);
+    } catch (e) {
+      const code = (e && e.code) || "erro";
+      status(`Ainda não guardou (${code}). Tento outra vez daqui a pouco; não feches a página.`, true);
+      setTimeout(() => { S.flushing = false; flush(); }, 4000);
+      return;
+    }
+    S.flushing = false;
+  }
+
+  function persist(it, rec) {
+    S.pending.push({ id: it.id, rec, round: it.r, docId: `${it.r}~${S.uid || "anon"}` });
+    saveLocal();
+    flush();
+  }
+
+  function counts() {
+    let done = 0, eos = 0, not = 0, uns = 0, gran = 0;
+    for (const it of S.items) {
+      const r = S.labels.get(it.id);
+      if (!r || r.l === "undone") continue;
+      done++;
+      if (r.l === "eos") eos++; else if (r.l === "not") not++; else if (r.l === "gran_cell" || r.l === "gran_free") gran++; else uns++;
+    }
+    $("cDone").textContent = done; $("cTotal").textContent = S.items.length;
+    $("cEos").textContent = eos; $("cNot").textContent = not; $("cUns").textContent = uns; $("cGran").textContent = gran;
+    $("cRate").textContent = S.session ? `${S.session} nesta sessão` : "—";
+    const cr = S.cur ? S.cur.r : null;
+    if (cr) {
+      const its = S.items.filter((x) => x.r === cr);
+      const dn = its.filter((x) => isDone(x.id)).length;
+      const meta = (S.m.rounds || []).find((r) => r.id === cr) || {};
+      const nm = { q1: "q1 · tecido (sim/não)", d1: "d1 · discordâncias f1", d2: "d2 · discordâncias f2", d3: "d3 · discordâncias do detetor novo", d4: "d4 · discordâncias f3", r4: "r4 · lâmina inteira", r5: "r5 · auditoria do híbrido", u1: "u1 · reclassificar dúvidas", r1: "r1 · amostra", r2: "r2 · ativa", r3: "r3 · auditoria" }[cr] || cr;
+      $("cRound").textContent = `${nm} ${dn}/${its.length}`;
+    } else { $("cRound").textContent = "—"; }
+    $("barFill").style.width = S.items.length ? `${(100 * done) / S.items.length}%` : "0";
+    $("undoBtn").disabled = !S.history.length;
+  }
+
+  function next() {
+    let it = S.forced;
+    if (!it) it = S.items.find((x) => !isDone(x.id) && x !== S.cur) || S.items.find((x) => !isDone(x.id));
+    const finished = !it;
+    $("doneCard").hidden = !finished;
+    $("stage").hidden = finished;
+    document.querySelectorAll("#decide .d").forEach((b) => { b.disabled = finished; });
+    if (finished) { S.cur = null; return; }
+    show(it);
+  }
+
+  const loaded = new Set();
+  function sheetUrl(it, ctx) { return `${it.r}/${ctx ? "c" : "s"}${String(it.k).padStart(2, "0")}.jpg`; }
+  function preload(url) {
+    if (loaded.has(url)) return Promise.resolve();
+    return new Promise((res) => { const im = new Image(); im.onload = im.onerror = () => { loaded.add(url); res(); }; im.src = url; });
+  }
+
+  function show(it) {
+    if (S.subFor && S.subFor !== it) closeSub();
+    if (S.cur !== it) { S.fixPts = null; qSetDraw(false); }
+    S.cur = it;
+    const G = S.G, url = sheetUrl(it, S.ctx);
+    const col = it.i % G, row = Math.floor(it.i / G);
+    const img = $("img");
+    $("loading").hidden = loaded.has(url);
+    preload(url).then(() => { if (S.cur === it) $("loading").hidden = true; });
+    img.style.backgroundImage = `url("${url}")`;
+    img.style.backgroundPosition = `${(col * 100) / (G - 1)}% ${(row * 100) / (G - 1)}%`;
+    const slide = S.m.slides.find((s) => s.id === it.s);
+    const mpp = slide ? slide.mpp : S.m.mpp;
+    const um = S.m.crop * mpp * (S.ctx ? 2 : 1) * (it.sc || 1);
+    const isQ = !!it.q;
+    $("decide").hidden = isQ || !!S.subFor; $("qBar").hidden = !isQ;
+    if (isQ) { $("qText").textContent = it.q === "line" ? QTEXT.line[it.lk] || "A linha está bem?" : QTEXT[it.q]; $("qHint").textContent = QHINT[it.q] || ""; }
+    $("ring").style.display = (S.ring && it.q !== "line") ? "" : "none";
+    const editable = it.q === "line" && Array.isArray(it.line);
+    $("qFix").hidden = !editable; $("qKind").hidden = !editable;
+    S.um = um;
+    sizeScale();
+    qDrawLine();
+    $("mode").textContent = `${Math.round(um)} µm`;
+    document.querySelectorAll("#ring circle").forEach((c) => c.setAttribute("r", (((it.q === "lp" ? 16 : 7) / um) * 100).toFixed(2)));
+    const prev = S.labels.get(it.id);
+    const again = prev && prev.l !== "undone" ? ` · já marcado: ${labelText(prev)}` : "";
+    $("meta").textContent = `${it.s} · ${((it.x * mpp) / 1000).toFixed(2)} × ${((it.y * mpp) / 1000).toFixed(2)} mm${again}`;
+    S.shownAt = performance.now();
+    counts();
+    // warm the next few sheets
+    let n = 0;
+    for (const x of S.items) {
+      if (n > 40) break;
+      if (!isDone(x.id) && x !== it) { preload(sheetUrl(x, false)); n++; }
+    }
+  }
+
+  // ---- line items: the proposed line is drawn from data, so it can be corrected by drawing over the image ----
+  function qWpx(it) { return S.m.crop * (S.ctx ? 2 : 1) * (it.sc || 1); }
+  function qToView(it, x, y) { const W = qWpx(it); return [50 + ((x - it.x) / W) * 100, 50 + ((y - it.y) / W) * 100]; }
+  function qPoly(pts, color, w) {
+    const d = pts.map((p) => p[0].toFixed(2) + "," + p[1].toFixed(2)).join(" ");
+    return `<polyline points="${d}" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="${w + 2.5}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
+           `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  }
+  function qDrawLine() {
+    const it = S.cur, svg = $("qLine"); if (!svg) return;
+    let h = "";
+    if (it && it.q === "line" && Array.isArray(it.line)) {
+      h += qPoly(it.line.map((p) => qToView(it, p[0], p[1])), LCOL[it.lk] || "#ffd400", S.fixPts ? 1.5 : 3);
+      if (S.fixPts && S.fixPts.length > 1) h += qPoly(S.fixPts.map((p) => qToView(it, p[0], p[1])), "#2ee66b", 3);
+    }
+    svg.innerHTML = h;
+    $("qSave").hidden = !(S.fixPts && S.fixPts.length > 1); $("qClear").hidden = !S.fixPts;
+  }
+  function qSetDraw(on) {
+    S.drawMode = !!on; const svg = $("qLine"); if (!svg) return;
+    svg.classList.toggle("drawing", S.drawMode); $("qDraw").setAttribute("aria-pressed", String(S.drawMode));
+    if (S.drawMode) status("Desenha a linha certa por cima da imagem (pode passar fora do recorte com «Mais contexto»); depois «Guardar correção».", false);
+  }
+  function qPoint(ev) {
+    const it = S.cur, r = $("qLine").getBoundingClientRect(), W = qWpx(it);
+    return [Math.round(it.x + ((ev.clientX - r.left) / r.width - 0.5) * W), Math.round(it.y + ((ev.clientY - r.top) / r.height - 0.5) * W)];
+  }
+  function qClear() { S.fixPts = null; qDrawLine(); }
+  function qSave() { if (S.fixPts && S.fixPts.length > 1) { const fix = S.fixPts; S.fixPts = null; qSetDraw(false); decide("fix", { fix }); } }
+  (function wireQLine() {
+    const svg = document.getElementById("qLine"); if (!svg) return;
+    let drawing = false;
+    svg.addEventListener("pointerdown", (ev) => { if (!S.drawMode || !S.cur) return; drawing = true; svg.setPointerCapture(ev.pointerId); S.fixPts = [qPoint(ev)]; qDrawLine(); ev.preventDefault(); });
+    svg.addEventListener("pointermove", (ev) => {
+      if (!drawing) return; const p = qPoint(ev), q = S.fixPts[S.fixPts.length - 1];
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 6) { S.fixPts.push(p); qDrawLine(); }
+      ev.preventDefault();
+    });
+    const end = () => { if (drawing) { drawing = false; qDrawLine(); } };
+    svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  })();
+
+  function flash(l) {
+    const f = $("flash");
+    f.style.background = l === "eos" ? css("--eos") : l === "not" ? css("--hema") : l.startsWith("gran") ? css("--gran") : css("--unsure");
+    f.style.opacity = "0.28";
+    setTimeout(() => { f.style.opacity = "0"; }, 140);
+  }
+
+  function decide(l, extra) {
+    const it = S.cur; if (!it || !LABEL[l] || S.subFor) return;
+    const rec = { l, t: Date.now(), ms: Math.round(performance.now() - S.shownAt), ctx: S.ctx ? 1 : 0 };
+    if (extra) Object.assign(rec, extra);
+    if (it.q) { rec.q = it.q; if (it.lk) rec.lk = it.lk; }
+    S.labels.set(it.id, rec);
+    S.history.push(it.id);
+    S.session++;
+    S.forced = null;
+    flash(l);
+    persist(it, rec);
+    counts(); drawDots();
+    if (l === "not") { openSub(it); return; }
+    next();
+  }
+
+  // ---- optional subtype after "Não é" (stored as sub/note on the same record) ----
+  function openSub(it) {
+    S.subFor = it;
+    $("decide").hidden = true;
+    $("subBar").hidden = false;
+    $("subForm").hidden = true;
+    $("subText").value = "";
+    status("Opcional: diz o que é, ou segue sem tipo.", false);
+  }
+  function closeSub() {
+    S.subFor = null;
+    $("subBar").hidden = true;
+    $("subForm").hidden = true;
+    $("decide").hidden = false;
+  }
+  function chooseSub(code, note) {
+    const it = S.subFor; if (!it) return;
+    const base = S.labels.get(it.id) || { l: "not" };
+    const rec = Object.assign({}, base, { sub: code, t: Date.now() });
+    if (note) rec.note = note; else delete rec.note;
+    S.labels.set(it.id, rec);
+    persist(it, rec);
+    closeSub();
+    next();
+  }
+  function openOther() {
+    $("subForm").hidden = false;
+    const inp = $("subText");
+    inp.focus();
+  }
+  function skipSub() { closeSub(); next(); }
+
+  function undo() {
+    if (S.subFor) closeSub();
+    const id = S.history.pop(); if (!id) return;
+    const it = S.byId.get(id);
+    const rec = { l: "undone", t: Date.now() };
+    S.labels.set(id, rec);
+    S.session = Math.max(0, S.session - 1);
+    persist(it, rec);
+    S.forced = it;
+    counts(); drawDots();
+    next();
+  }
+
+  function setCtx(v) { S.ctx = v; $("ctxBtn").setAttribute("aria-pressed", String(v)); if (S.cur) show(S.cur); }
+  function setRing(v) { S.ring = v; $("ringBtn").setAttribute("aria-pressed", String(v)); $("ring").style.display = v ? "" : "none"; }
+
+  // ---- slide overview ----
+  const cards = new Map();
+  const preds = new Map();
+  function buildSlides() {
+    const grid = $("slideGrid");
+    grid.textContent = "";
+    for (const s of S.m.slides) {
+      const card = document.createElement("article"); card.className = "scard";
+      const head = document.createElement("header");
+      const h = document.createElement("h3"); h.textContent = s.id;
+      const pt = document.createElement("span"); pt.className = "facts"; pt.textContent = `doente ${s.patient}`;
+      head.append(h, pt);
+      const facts = document.createElement("div"); facts.className = "facts";
+      const wrap = document.createElement("div"); wrap.className = "thumbwrap";
+      const img = document.createElement("img"); img.src = s.thumb; img.alt = `Miniatura da lâmina ${s.id}`; img.loading = "lazy";
+      const cv = document.createElement("canvas");
+      wrap.append(img, cv);
+      card.append(head, wrap, facts);
+      grid.append(card);
+      const entry = { s, cv, img, facts, items: S.items.filter((it) => it.s === s.id) };
+      cards.set(s.id, entry);
+      img.addEventListener("load", () => drawCard(entry));
+      cv.addEventListener("click", (ev) => pickDot(entry, ev));
+    }
+  }
+
+  function setSlideMode(m) {
+    S.slideMode = m;
+    $("modeModel").setAttribute("aria-pressed", String(m !== "review"));
+    $("modeReview").setAttribute("aria-pressed", String(m === "review"));
+    document.querySelectorAll("#viewSlides .only-model").forEach((n) => { n.hidden = m === "review"; });
+    document.querySelectorAll("#viewSlides .only-review").forEach((n) => { n.hidden = m !== "review"; });
+    try { localStorage.setItem("eosReview.slideMode", m); } catch (_) {}
+    for (const e of cards.values()) drawCard(e);
+  }
+
+  function sizeScale() {
+    if (!S.um) return;
+    $("scaleBar").style.width = `${Math.max(8, ($("stage").clientWidth * 10) / S.um)}px`;
+  }
+
+  function dotColor(it) {
+    const r = S.labels.get(it.id);
+    if (!r || r.l === "undone") return null;
+    return r.l === "eos" ? css("--eos") : r.l === "not" ? css("--hema") : (r.l || "").startsWith("gran") ? css("--gran") : css("--unsure");
+  }
+
+  function drawCard(e) {
+    const { s, cv, img } = e;
+    const w = img.clientWidth, h = img.clientHeight;
+    if (!w || !h) return;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const pr = preds.get(s.id);
+    const modelMode = S.slideMode !== "review";
+    if (pr && modelMode) {
+      g.fillStyle = "#f2b705"; g.globalAlpha = 0.9;
+      for (const [px, py] of pr.points) {
+        const x = (px / s.w) * w, y = (py / s.h) * h;
+        g.fillRect(x - 1.25, y - 1.25, 2.5, 2.5);
+      }
+      g.globalAlpha = 1;
+      if (pr.peak && pr.peak.count) {
+        const r = ((pr.radiusUm / s.mpp) / s.w) * w;
+        const cx = (pr.peak.x / s.w) * w, cy = (pr.peak.y / s.h) * h;
+        g.beginPath(); g.setLineDash([4, 3]); g.lineWidth = 2; g.strokeStyle = css("--fg");
+        g.arc(cx, cy, Math.max(r, 7), 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+      }
+    } else if (!pr && s.preds && !preds.has(s.id)) {
+      preds.set(s.id, null);
+      fetch(s.preds).then((r) => r.json()).then((j) => { preds.set(s.id, j); drawCard(e); }).catch(() => {});
+    }
+    let done = 0, eos = 0;
+    for (const it of e.items) {
+      const x = (it.x / s.w) * w, y = (it.y / s.h) * h;
+      const c = dotColor(it);
+      if (c) { done++; if (S.labels.get(it.id).l === "eos") eos++; }
+      if (modelMode && !c) continue;
+      g.beginPath();
+      if (c) {
+        g.arc(x, y, modelMode ? 2.6 : 3.2, 0, Math.PI * 2); g.fillStyle = c; g.fill();
+        g.lineWidth = 1; g.strokeStyle = "rgba(255,255,255,.9)"; g.stroke();
+      } else {
+        g.arc(x, y, 2.6, 0, Math.PI * 2); g.fillStyle = "rgba(255,255,255,.95)"; g.fill();
+        g.lineWidth = 1.2; g.strokeStyle = "rgba(20,20,30,.85)"; g.stroke();
+      }
+    }
+    e.facts.textContent = "";
+    const add = (t) => { const sp = document.createElement("span"); sp.textContent = t; e.facts.append(sp); };
+    add(`${s.tissueMm2.toFixed(1)} mm² de tecido`);
+    add(`${s.candidates.toLocaleString("pt-PT")} candidatos gerados`);
+    add(`${done}/${e.items.length} revistos`);
+    add(`${eos} eosinófilos`);
+    if (pr) {
+      add(`modelo: ${pr.points.length} deteções · pico ${pr.peak.count} por HPF de ${String(pr.hpfMm2).replace(".", ",")} mm²`);
+      if (pr.peak03) add(`pico ${pr.peak03.count} por 0,3 mm² (${Math.round(pr.peak.count / pr.hpfMm2)}/mm²; epitélio e córion juntos)`);
+    }
+  }
+
+  let dotTimer = 0;
+  function drawDots() {
+    if (S.view !== "slides") return;
+    clearTimeout(dotTimer);
+    dotTimer = setTimeout(() => cards.forEach(drawCard), 60);
+  }
+
+  function pickDot(e, ev) {
+    const rect = e.cv.getBoundingClientRect();
+    const px = ev.clientX - rect.left, py = ev.clientY - rect.top;
+    let best = null, bd = 14 * 14;
+    for (const it of e.items) {
+      if (S.slideMode !== "review" && !isDone(it.id)) continue;
+      const x = (it.x / e.s.w) * rect.width, y = (it.y / e.s.h) * rect.height;
+      const d = (x - px) ** 2 + (y - py) ** 2;
+      if (d < bd) { bd = d; best = it; }
+    }
+    if (!best) return;
+    S.forced = best;
+    setView("review");
+    next();
+  }
+
+  function setView(v) {
+    S.view = v;
+    $("viewReview").hidden = v !== "review";
+    $("viewSlides").hidden = v !== "slides";
+    $("viewFields").hidden = v !== "fields";
+    $("viewTissue").hidden = v !== "tissue";
+    $("tabTissue").setAttribute("aria-selected", String(v === "tissue"));
+    $("tabReview").setAttribute("aria-selected", String(v === "review"));
+    $("tabSlides").setAttribute("aria-selected", String(v === "slides"));
+    $("tabFields").setAttribute("aria-selected", String(v === "fields"));
+    document.querySelectorAll("[data-crops]").forEach((n) => { n.hidden = v === "fields" || v === "tissue"; });
+    if (v === "tissue") setTimeout(tDraw, 30);
+    try { localStorage.setItem("eosReview.view", v); } catch (_) {}
+    if (v === "slides") cards.forEach(drawCard);
+  }
+
+
+  // ---- exhaustive fields: mark every eosinophil, blind to the model, then a second look ----
+  const LSF = "eosReview.fields.v1";
+  const F = { list: [], byId: new Map(), recs: new Map(), cur: null, phase: "blind", pts: [], pts0: null,
+              hist: [], shownAt: 0, blindMs: 0, zoom: false, pending: [], flushing: false, docs: new Set(), back: [] };
+  const NS = "http://www.w3.org/2000/svg";
+
+  function fSaveLocal() { try { localStorage.setItem(LSF, JSON.stringify({ pending: F.pending, recs: [...F.recs] })); } catch (e) {} }
+  function fLoadLocal() {
+    try {
+      const o = JSON.parse(localStorage.getItem(LSF) || "null"); if (!o) return;
+      (o.recs || []).forEach(([id, r]) => { if (F.byId.has(id)) F.recs.set(id, r); });
+      F.pending = (o.pending || []).filter((p) => F.byId.has(p.id));
+    } catch (e) {}
+  }
+  function fMpp(f) { const s = S.m.slides.find((x) => x.id === f.s); return s ? s.mpp : S.m.mpp; }
+  function fIsDone(id) { const r = F.recs.get(id); return !!(r && (r.st === "done" || r.st === "skip")); }
+
+  function fPersist(f, rec) {
+    F.recs.set(f.id, rec);
+    F.pending.push({ id: f.id, rec, round: f.r, docId: `${f.r}~${S.uid || "anon"}` });
+    fSaveLocal(); fFlush(); fCounts();
+  }
+  async function fFlush() {
+    if (!S.db || F.flushing || !F.pending.length) return;
+    F.flushing = true;
+    try {
+      while (F.pending.length) {
+        const docId = F.pending[0].docId;
+        const group = F.pending.filter((p) => p.docId === docId);
+        const patch = {}; group.forEach((p) => { patch[p.id] = p.rec; });
+        const ref = S.db.collection("fields").doc(docId);
+        if (!F.docs.has(docId)) { const g = await ref.get(); if (g.exists) F.docs.add(docId); }
+        if (F.docs.has(docId)) await ref.update({ items: patch, updated: Date.now() });
+        else { await ref.set({ by: S.uid, round: group[0].round, items: patch, updated: Date.now() }); F.docs.add(docId); }
+        F.pending = F.pending.filter((p) => !group.includes(p));
+        fSaveLocal();
+      }
+      $("fStatus").textContent = "Guardado."; $("fStatus").classList.remove("warn");
+    } catch (e) {
+      $("fStatus").textContent = `Ainda não guardou (${(e && e.code) || "erro"}). Tento outra vez daqui a pouco.`; $("fStatus").classList.add("warn");
+      setTimeout(() => { F.flushing = false; fFlush(); }, 4000);
+      return;
+    }
+    F.flushing = false;
+  }
+  function fSubscribe() {
+    if (!S.db || !F.list.length) return;
+    S.db.collection("fields").where("by", "==", S.uid).onSnapshot((snap) => {
+      snap.docs.forEach((d) => {
+        F.docs.add(d.id);
+        const items = (d.data() || {}).items || {};
+        for (const [id, rec] of Object.entries(items)) {
+          const cur = F.recs.get(id);
+          if (F.byId.has(id) && (!cur || (rec.t || 0) >= (cur.t || 0))) F.recs.set(id, rec);
+        }
+      });
+      fCounts();
+      if (!F.cur) fNext();
+      fFlush();
+    }, () => {});
+  }
+
+  function fCounts() {
+    const done = F.list.filter((f) => fIsDone(f.id)).length;
+    $("fDoneN").textContent = done; $("fTot").textContent = F.list.length;
+    $("fBar").style.width = F.list.length ? `${(100 * done) / F.list.length}%` : "0";
+  }
+
+  function fNext() {
+    const f = F.list.find((x) => !fIsDone(x.id) && x !== F.cur) || F.list.find((x) => !fIsDone(x.id));
+    const finished = !f;
+    $("fDoneCard").hidden = !finished; $("fStage").hidden = finished; $("fDone").hidden = finished;
+    if (finished) { F.cur = null; $("fNum").textContent = "–"; $("fHint").textContent = ""; $("fInfo").textContent = ""; return; }
+    fOpen(f);
+  }
+
+  function fOpen(f) {
+    F.cur = f;
+    const rec = F.recs.get(f.id);
+    if (rec && (rec.st === "blind" || rec.st === "done") && rec.pts0) {
+      F.phase = "check"; F.pts0 = rec.pts0.map((p) => p.slice()); F.pts = (rec.pts || rec.pts0).map((p) => p.slice());
+      F.blindMs = rec.ms0 || 0;
+    } else {
+      F.phase = "blind"; F.pts0 = null; F.pts = []; F.blindMs = 0;
+    }
+    F.hist = [];
+    $("fNum").textContent = F.list.indexOf(f) + 1;
+    $("fLoading").hidden = false;
+    const img = $("fImg");
+    img.onload = () => { $("fLoading").hidden = true; };
+    img.src = f.img;
+    $("fSvg").setAttribute("viewBox", `0 0 ${f.w} ${f.h}`);
+    F.shownAt = performance.now();
+    $("fPrev").disabled = !F.back.length;
+    fDraw();
+    const nx = F.list.find((x) => !fIsDone(x.id) && x !== f);
+    if (nx) { const pre = new Image(); pre.src = nx.img; }
+  }
+
+  function fMatch(a, b, tol) {
+    // greedy nearest matching within tol (field px); returns number of matched pairs and flags
+    const usedB = new Set(), am = new Array(a.length).fill(false);
+    const pairs = [];
+    a.forEach((p, i) => b.forEach((q, j) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d <= tol) pairs.push([d, i, j]); }));
+    pairs.sort((x, y) => x[0] - y[0]);
+    for (const [, i, j] of pairs) { if (am[i] || usedB.has(j)) continue; am[i] = true; usedB.add(j); }
+    return { am, bm: b.map((_, j) => usedB.has(j)) };
+  }
+
+  function fDraw() {
+    const f = F.cur; if (!f) return;
+    const svg = $("fSvg"); svg.textContent = "";
+    const mpp = fMpp(f), r = 5.5 / mpp;
+    const local = (p) => [p[0] - f.x0, p[1] - f.y0];
+    const mine = F.pts.map(local);
+    if (F.phase === "check") {
+      const model = (f.model || []).map(local);
+      const m = fMatch(mine, model, 8 / mpp);
+      model.forEach((q, j) => {
+        const s = document.createElementNS(NS, "rect");
+        const h = 4.5 / mpp;
+        s.setAttribute("x", q[0] - h); s.setAttribute("y", q[1] - h); s.setAttribute("width", 2 * h); s.setAttribute("height", 2 * h);
+        s.setAttribute("fill", "none"); s.setAttribute("stroke", "#f2b705"); s.setAttribute("stroke-width", m.bm[j] ? "1.5" : "2.5");
+        s.setAttribute("stroke-dasharray", m.bm[j] ? "" : "5 3"); s.setAttribute("vector-effect", "non-scaling-stroke");
+        svg.append(s);
+      });
+      const both = m.am.filter(Boolean).length;
+      $("fHint").textContent = `Segunda vista: os quadrados amarelos são o que o modelo chama eosinófilo (tracejado = só o modelo). ` +
+        `Se te escapou algum, toca para o acrescentar; se marcaste algo por engano, toca na marca para a retirar. Depois carrega em Seguinte.`;
+      $("fDone").innerHTML = `Seguinte<kbd>Enter</kbd>`;
+      $("fInfo").dataset.sum = `coincidem ${both} · só tu ${mine.length - both} · só o modelo ${model.length - both}`;
+    } else {
+      $("fHint").textContent = "Marca todos os eosinófilos deste campo (círculos azuis): toca no centro de cada um; toca numa marca para a retirar. " +
+        "O modelo só aparece depois de concluíres. Se não houver nenhum, conclui com zero.";
+      $("fDone").innerHTML = `Concluir campo · ${mine.length} marcado${mine.length === 1 ? "" : "s"}<kbd>Enter</kbd>`;
+      delete $("fInfo").dataset.sum;
+    }
+    for (const p of mine) {
+      for (const [col, wdt] of [["rgba(0,0,0,.6)", "4.5"], ["#19e3ff", "2.4"]]) {
+        const c = document.createElementNS(NS, "circle");
+        c.setAttribute("cx", p[0]); c.setAttribute("cy", p[1]); c.setAttribute("r", r);
+        c.setAttribute("fill", "none"); c.setAttribute("stroke", col); c.setAttribute("stroke-width", wdt);
+        c.setAttribute("vector-effect", "non-scaling-stroke");
+        svg.append(c);
+      }
+    }
+    const mpp2 = fMpp(f);
+    const base = `${f.s} · ${Math.round(f.w * mpp2)} × ${Math.round(f.h * mpp2)} µm`;
+    $("fInfo").textContent = $("fInfo").dataset.sum ? `${base} · ${$("fInfo").dataset.sum}` : base;
+    $("fUndo").disabled = !F.hist.length;
+  }
+
+  function fTap(ev) {
+    const f = F.cur; if (!f) return;
+    const rect = $("fWrap").getBoundingClientRect();
+    const fx = ((ev.clientX - rect.left) / rect.width) * f.w, fy = ((ev.clientY - rect.top) / rect.height) * f.h;
+    const mpp = fMpp(f), tol = 7 / mpp;
+    const gx = Math.round(f.x0 + fx), gy = Math.round(f.y0 + fy);
+    let bi = -1, bd = tol;
+    F.pts.forEach((p, i) => { const d = Math.hypot(p[0] - gx, p[1] - gy); if (d < bd) { bd = d; bi = i; } });
+    F.hist.push(F.pts.map((p) => p.slice()));
+    if (bi >= 0) F.pts.splice(bi, 1);
+    else {
+      let snap = null;
+      if (F.phase === "check") {
+        let md = 6 / mpp;
+        for (const q of f.model || []) { const d = Math.hypot(q[0] - gx, q[1] - gy); if (d < md) { md = d; snap = q; } }
+      }
+      F.pts.push(snap ? [snap[0], snap[1]] : [gx, gy]);
+    }
+    fDraw();
+  }
+
+  function fUndo() { if (!F.hist.length) return; F.pts = F.hist.pop(); fDraw(); }
+
+  function fDone() {
+    const f = F.cur; if (!f) return;
+    const now = Date.now(), ms = Math.round(performance.now() - F.shownAt);
+    if (F.phase === "blind") {
+      F.pts0 = F.pts.map((p) => p.slice());
+      F.blindMs = ms;
+      fPersist(f, { st: "blind", pts0: F.pts0, pts: F.pts0, t: now, ms0: ms });
+      F.phase = "check"; F.hist = []; F.shownAt = performance.now();
+      fDraw();
+    } else {
+      fPersist(f, { st: "done", pts0: F.pts0, pts: F.pts.map((p) => p.slice()), t: now, ms0: F.blindMs, ms1: ms });
+      F.back.push(f); fNext();
+    }
+  }
+  function fSkip() {
+    const f = F.cur; if (!f) return;
+    fPersist(f, { st: "skip", pts0: F.pts0 || [], pts: F.pts, t: Date.now() });
+    F.back.push(f); fNext();
+  }
+  function fPrev() { const f = F.back.pop(); if (f) fOpen(f); }
+  function fZoom(v) {
+    F.zoom = v; $("fZoom").setAttribute("aria-pressed", String(v));
+    $("fWrap").style.width = v ? "200%" : "100%";
+  }
+
+  async function fBoot() {
+    for (const r of S.m.fieldRounds || []) {
+      try {
+        const fs = await (await fetch(r.file)).json();
+        fs.forEach((f) => { f.r = r.id; F.list.push(f); F.byId.set(f.id, f); });
+      } catch (e) {}
+    }
+    if (!F.list.length) return;
+    $("tabFields").hidden = false;
+    fLoadLocal(); fCounts(); fNext();
+  }
+
+  // ---- tissue regions: epithelium lines, tissue taps, spongiosis and other grades ----
+  const LST = "eosReview.tissue.v1";
+  const TCOL = { surf: "#19e3ff", bm: "#ffd400", bz: "#ff7a00", epi: "#00e676", lp: "#ff4fd8", muscle: "#b388ff", rbc: "#ff1744", squam: "#c6ff00", other: "#ffffff", pap: "#111111" };
+  const TLINE = new Set(["surf", "bm", "bz"]), TDOT = new Set(["epi", "lp", "muscle", "rbc", "squam", "other"]);
+  const TNAME = { surf: "superfície", bm: "base/membrana basal", bz: "topo da camada basal" };
+  const T = { list: [], byId: new Map(), recs: new Map(), cur: null, st: null, mode: "surf", drawing: -1, sel: -1, hist: [],
+              zoom: 1, showModel: true, showKer: false, ker: {}, glue: true, edges: {}, pending: [], flushing: false, docs: new Set(), back: [], shownAt: 0, drag: null, moved: false, drafts: {} };
+  const emptySt = () => ({ lines: [], dots: [], pap: [], g: { disG: null, disS: null, disZ: null, sea: null, lpf: null }, note: "", acc: 0 });
+  function tSaveLocal() { try { localStorage.setItem(LST, JSON.stringify({ pending: T.pending, recs: [...T.recs], drafts: T.drafts })); } catch (e) {} }
+  function tLoadLocal() {
+    try {
+      const o = JSON.parse(localStorage.getItem(LST) || "null"); if (!o) return;
+      (o.recs || []).forEach(([id, r]) => { if (T.byId.has(id)) T.recs.set(id, r); });
+      T.pending = (o.pending || []).filter((p) => T.byId.has(p.id)); T.drafts = o.drafts || {};
+    } catch (e) {}
+  }
+  function tMpp(f) { const s = S.m.slides.find((x) => x.id === f.s); return s ? s.mpp : S.m.mpp; }
+  function tIsDone(id) { const r = T.recs.get(id); return !!(r && (r.st === "done" || r.st === "skip")); }
+  function tStatus(msg, warn) { $("tStatus").textContent = msg; $("tStatus").classList.toggle("warn", !!warn); }
+  function tPersist(f, rec) {
+    T.recs.set(f.id, rec); delete T.drafts[f.id];
+    T.pending.push({ id: f.id, rec, round: f.r, docId: `${f.r}~${S.uid || "anon"}` });
+    tSaveLocal(); tFlush(); tCounts();
+  }
+  async function tFlush() {
+    if (!S.db || T.flushing || !T.pending.length) return;
+    T.flushing = true;
+    try {
+      while (T.pending.length) {
+        const docId = T.pending[0].docId;
+        const group = T.pending.filter((p) => p.docId === docId);
+        const patch = {}; group.forEach((p) => { patch[p.id] = p.rec; });
+        const ref = S.db.collection("tissue").doc(docId);
+        if (!T.docs.has(docId)) { const g = await ref.get(); if (g.exists) T.docs.add(docId); }
+        if (T.docs.has(docId)) await ref.update({ items: patch, updated: Date.now() });
+        else { await ref.set({ by: S.uid, round: group[0].round, items: patch, updated: Date.now() }); T.docs.add(docId); }
+        T.pending = T.pending.filter((p) => !group.includes(p));
+        tSaveLocal();
+      }
+      tStatus("Guardado.", false);
+    } catch (e) {
+      tStatus(`Ainda não guardou (${(e && e.code) || "erro"}). Tento outra vez daqui a pouco.`, true);
+      setTimeout(() => { T.flushing = false; tFlush(); }, 4000);
+      return;
+    }
+    T.flushing = false;
+  }
+  function tSubscribe() {
+    if (!S.db || !T.list.length) return;
+    S.db.collection("tissue").where("by", "==", S.uid).onSnapshot((snap) => {
+      snap.docs.forEach((d) => {
+        T.docs.add(d.id);
+        const items = (d.data() || {}).items || {};
+        for (const [id, rec] of Object.entries(items)) {
+          const cur = T.recs.get(id);
+          if (T.byId.has(id) && (!cur || (rec.t || 0) >= (cur.t || 0))) T.recs.set(id, rec);
+        }
+      });
+      tCounts();
+      if (!T.cur) tNext();
+      tFlush();
+    }, () => {});
+  }
+  function tCounts() {
+    const done = T.list.filter((f) => tIsDone(f.id)).length;
+    $("tDoneN").textContent = done; $("tTot").textContent = T.list.length;
+    $("tBar").style.width = T.list.length ? `${(100 * done) / T.list.length}%` : "0";
+  }
+  function tNext() {
+    const f = T.list.find((x) => !tIsDone(x.id) && x !== T.cur) || T.list.find((x) => !tIsDone(x.id));
+    const finished = !f;
+    $("tDoneCard").hidden = !finished;
+    ["tStage", "tGrades", "tModes"].forEach((k) => { $(k).hidden = finished; });
+    $("tDone").hidden = finished;
+    if (finished) { T.cur = null; $("tNum").textContent = "–"; $("tInfo").textContent = ""; $("tMeasure").textContent = ""; return; }
+    tOpen(f);
+  }
+  function tOpen(f) {
+    T.cur = f;
+    const rec = T.recs.get(f.id);
+    const src = T.drafts[f.id] || (rec && rec.st === "done" ? rec : null);
+    T.st = emptySt();
+    if (src) {
+      T.st.lines = (src.lines || []).map((l) => ({ k: l.k, p: l.p.map((q) => q.slice()) }));
+      T.st.dots = (src.dots || []).map((q) => q.slice()); T.st.pap = (src.pap || []).map((q) => q.slice());
+      Object.assign(T.st.g, src.g || {}); T.st.note = src.note || ""; T.st.acc = src.acc || 0;
+    }
+    T.drawing = -1; T.sel = -1; T.hist = [];
+    $("tNum").textContent = T.list.indexOf(f) + 1;
+    $("tLoading").hidden = false;
+    const img = $("tImg"); img.onload = () => { $("tLoading").hidden = true; }; img.src = f.img;
+    $("tSvg").setAttribute("viewBox", `0 0 ${f.w} ${f.h}`);
+    $("tNote").value = T.st.note;
+    $("tAccept").hidden = !(f.prop && ((f.prop.lines || []).length || (f.prop.dots || []).length)) || !!T.st.acc;
+    $("tPrev").disabled = !T.back.length;
+    T.shownAt = performance.now();
+    if (!(f.prop && ((f.prop.lines || []).length || (f.prop.dots || []).length)))
+      tStatus("Ainda sem propostas do modelo nesta região. Podes já dar os graus e os toques de tecido, ou desenhar; as linhas propostas aparecem a tracejado quando chegarem.", false);
+    else tStatus("Propostas do modelo a tracejado: «Aceitar propostas» copia-as para corrigires.", false);
+    tGradesUi(); tDraw(); tEdges(f);
+    const nx = T.list.find((x) => !tIsDone(x.id) && x !== f);
+    if (nx) { const pre = new Image(); pre.src = nx.img; }
+  }
+  function tSnap() { T.hist.push(JSON.stringify({ lines: T.st.lines, dots: T.st.dots, pap: T.st.pap, drawing: T.drawing, acc: T.st.acc })); if (T.hist.length > 200) T.hist.shift(); }
+  function tUndo() {
+    const s = T.hist.pop(); if (!s) return;
+    const o = JSON.parse(s); T.st.lines = o.lines; T.st.dots = o.dots; T.st.pap = o.pap; T.drawing = o.drawing; T.st.acc = o.acc; T.sel = -1;
+    tChanged();
+  }
+  function tChanged() {
+    if (T.cur) { T.drafts[T.cur.id] = { lines: T.st.lines, dots: T.st.dots, pap: T.st.pap, g: T.st.g, note: T.st.note, acc: T.st.acc }; tSaveLocal(); }
+    tDraw();
+  }
+  function tEndLine() {
+    if (T.drawing >= 0) {
+      const l = T.st.lines[T.drawing];
+      if (!l || l.p.length < 2) T.st.lines.splice(T.drawing, 1);
+      else if (T.glue && (l.k === "surf" || l.k === "bm")) tGlueLine(l, true);
+      T.drawing = -1; tChanged();
+    }
+  }
+  // ---- glue a drawn line to the real edge of the epithelium (mask from the v4 line model, t1/epi/<id>.png;
+  //      without it, the glass edge found in the image itself) ----
+  function tEdges(f) {
+    const E = T.edges[f.id];
+    if (E !== undefined) return E;
+    T.edges[f.id] = null;
+    const build = (im, isMask) => {
+      const W = isMask ? im.naturalWidth : Math.round(im.naturalWidth / 2), H = isMask ? im.naturalHeight : Math.round(im.naturalHeight / 2);
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(im, 0, 0, W, H);
+      const d = cx.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
+      if (isMask) { for (let i = 0; i < W * H; i++) m[i] = d[4 * i] > 127 ? 1 : 0; }
+      else {
+        const g = new Float32Array(W * H); for (let i = 0; i < W * H; i++) g[i] = (d[4 * i] + d[4 * i + 1] + d[4 * i + 2]) / 3;
+        const srt = Array.from(g).filter((_, i) => i % 7 === 0).sort((a, b) => a - b), bg = srt[Math.floor(srt.length * 0.99)];
+        for (let i = 0; i < W * H; i++) { const mx = Math.max(d[4 * i], d[4 * i + 1], d[4 * i + 2]), mn = Math.min(d[4 * i], d[4 * i + 1], d[4 * i + 2]); m[i] = (g[i] < bg - 22 || mx - mn > 28) ? 1 : 0; }
+      }
+      const B = 8, grid = new Map(), s = f.w / W;
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const i = y * W + x; if (!m[i] || (m[i - 1] && m[i + 1] && m[i - W] && m[i + W])) continue;
+        const key = ((y / B) | 0) * 100000 + ((x / B) | 0); let a = grid.get(key); if (!a) grid.set(key, (a = [])); a.push(x, y);
+      }
+      T.edges[f.id] = { grid, B, s, src: isMask ? "modelo" : "imagem" };
+    };
+    const mk = new Image(); mk.onload = () => build(mk, true);
+    mk.onerror = () => { const im = new Image(); im.onload = () => build(im, false); im.onerror = () => { T.edges[f.id] = false; }; im.src = f.img; };
+    mk.src = `t1/epi/${f.id}.png`;
+    return null;
+  }
+  function tNearestEdge(E, f, p, R) {
+    const x = (p[0] - f.x0) / E.s, y = (p[1] - f.y0) / E.s, r = R / E.s, B = E.B;
+    let best = null, bd = r * r;
+    for (let gy = Math.floor((y - r) / B); gy <= Math.floor((y + r) / B); gy++) for (let gx = Math.floor((x - r) / B); gx <= Math.floor((x + r) / B); gx++) {
+      const a = E.grid.get(gy * 100000 + gx); if (!a) continue;
+      for (let k = 0; k < a.length; k += 2) { const dx = a[k] - x, dy = a[k + 1] - y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = [a[k], a[k + 1]]; } }
+    }
+    return best ? [Math.round(f.x0 + (best[0] + 0.5) * E.s), Math.round(f.y0 + (best[1] + 0.5) * E.s)] : null;
+  }
+  function tSimplify(pts, tol) {
+    if (pts.length < 3) return pts;
+    const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const st = [[0, pts.length - 1]];
+    while (st.length) { const [a, b] = st.pop(); let md = -1, mi = -1; for (let i = a + 1; i < b; i++) { const d = segDist(pts[i], pts[a], pts[b]); if (d > md) { md = d; mi = i; } } if (md > tol) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
+    return pts.filter((_, i) => keep[i]);
+  }
+  function tGlueLine(l, record) {
+    const f = T.cur; if (!f || !l || l.p.length < 2) return false;
+    const E = tEdges(f);
+    if (!E) { tStatus("A preparar as margens desta região; volta a tentar daqui a um segundo («Colar esta linha»).", false); return false; }
+    const mpp = tMpp(f), step = 1.5 / mpp, R = 15 / mpp, dense = [];
+    for (let i = 1; i < l.p.length; i++) {
+      const a = l.p[i - 1], b = l.p[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+      for (let k = 0; k < n; k++) dense.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+    }
+    dense.push(l.p[l.p.length - 1].slice());
+    let hit = 0; const snapped = dense.map((p) => { const q = tNearestEdge(E, f, p, R); if (q) { hit++; return q; } return [Math.round(p[0]), Math.round(p[1])]; });
+    if (hit < dense.length * 0.3) { tStatus("Não encontrei margem do epitélio perto desta linha (até 15 µm); ficou como desenhada.", true); return false; }
+    const sm = snapped.map((p, i) => { let sx = 0, sy = 0, n = 0; for (let j = Math.max(0, i - 2); j <= Math.min(snapped.length - 1, i + 2); j++) { sx += snapped[j][0]; sy += snapped[j][1]; n++; } return [Math.round(sx / n), Math.round(sy / n)]; });
+    if (record) tSnap();
+    l.p = tSimplify(sm, 0.6 / mpp); l.glued = 1;
+    tStatus(`Linha encostada à margem (${Math.round((100 * hit) / dense.length)}% dos pontos, margens do ${E.src}). «Desfazer» repõe o desenho.`, false);
+    return true;
+  }
+  function tSetMode(m) {
+    if (m !== T.mode) tEndLine();
+    T.mode = m; T.sel = -1;
+    document.querySelectorAll("#tModes .tm").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+    $("tWrap").style.touchAction = m === "edit" ? "none" : "manipulation";
+    tDraw();
+  }
+  function tLocal(ev) {
+    const f = T.cur, rect = $("tWrap").getBoundingClientRect();
+    return [((ev.clientX - rect.left) / rect.width) * f.w, ((ev.clientY - rect.top) / rect.height) * f.h, f.w / rect.width];
+  }
+  function segDist(p, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0;
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  }
+  function lineDist(p, l) { let d = Infinity; for (let i = 1; i < l.p.length; i++) d = Math.min(d, segDist(p, l.p[i - 1], l.p[i])); return d; }
+  function kindDist(p, k) { let d = Infinity; for (const l of T.st.lines) if (l.k === k && l.p.length > 1) d = Math.min(d, lineDist(p, l)); return d; }
+  function tClick(ev) {
+    const f = T.cur; if (!f) return;
+    if (T.moved) { T.moved = false; return; }
+    const [lx, ly, sc] = tLocal(ev), g = [Math.round(f.x0 + lx), Math.round(f.y0 + ly)], tol = 12 * sc;
+    const m = T.mode;
+    if (TLINE.has(m)) {
+      tSnap();
+      if (T.drawing >= 0 && T.st.lines[T.drawing] && T.st.lines[T.drawing].k === m) T.st.lines[T.drawing].p.push(g);
+      else { T.st.lines.push({ k: m, p: [g] }); T.drawing = T.st.lines.length - 1; }
+    } else if (TDOT.has(m) || m === "pap") {
+      const arr = m === "pap" ? T.st.pap : T.st.dots;
+      const i = arr.findIndex((q) => (m === "pap" || q[2] === m) && Math.hypot(q[0] - g[0], q[1] - g[1]) < tol);
+      tSnap();
+      if (i >= 0) arr.splice(i, 1); else arr.push(m === "pap" ? g : [g[0], g[1], m]);
+    } else if (m === "edit") {
+      let i = T.st.dots.findIndex((q) => Math.hypot(q[0] - g[0], q[1] - g[1]) < tol);
+      if (i >= 0) { tSnap(); T.st.dots.splice(i, 1); }
+      else if ((i = T.st.pap.findIndex((q) => Math.hypot(q[0] - g[0], q[1] - g[1]) < tol)) >= 0) { tSnap(); T.st.pap.splice(i, 1); }
+      else {
+        let bi = -1, bd = tol;
+        T.st.lines.forEach((l, j) => { const d = lineDist(g, l); if (d < bd) { bd = d; bi = j; } });
+        T.sel = bi;
+      }
+    }
+    tChanged();
+  }
+  function tDown(ev) {
+    if (T.mode !== "edit" || !T.cur) return;
+    const f = T.cur, [lx, ly, sc] = tLocal(ev), g = [f.x0 + lx, f.y0 + ly], tol = 14 * sc;
+    let best = null, bd = tol;
+    T.st.lines.forEach((l, li) => l.p.forEach((q, vi) => { const d = Math.hypot(q[0] - g[0], q[1] - g[1]); if (d < bd) { bd = d; best = { li, vi }; } }));
+    if (!best) return;
+    tSnap(); T.drag = best; T.moved = false;
+    try { $("tWrap").setPointerCapture(ev.pointerId); } catch (_) {}
+    ev.preventDefault();
+  }
+  function tMove(ev) {
+    if (!T.drag || !T.cur) return;
+    const f = T.cur, [lx, ly] = tLocal(ev);
+    T.st.lines[T.drag.li].p[T.drag.vi] = [Math.round(f.x0 + lx), Math.round(f.y0 + ly)];
+    T.moved = true; tDraw();
+  }
+  function tUp() { if (T.drag) { T.drag = null; tChanged(); } }
+  function tDelLine() { if (T.sel < 0) return; tSnap(); T.st.lines.splice(T.sel, 1); if (T.drawing === T.sel) T.drawing = -1; else if (T.drawing > T.sel) T.drawing--; T.sel = -1; tChanged(); }
+  function tAccept() {
+    const f = T.cur; if (!f || !f.prop) return;
+    tSnap(); T.st.lines = T.st.lines.concat((f.prop.lines || []).map((l) => ({ k: l.k, p: l.p.map((q) => q.slice()) })));
+    T.st.dots = T.st.dots.concat((f.prop.dots || []).map((q) => q.slice())); T.st.acc = 1;
+    $("tAccept").hidden = true; tChanged();
+  }
+  function tMeasure() {
+    const f = T.cur, mpp = tMpp(f), step = 20 / mpp;
+    const th = [], bz = [];
+    const isLoop = (l) => l.p.length >= 4 && Math.hypot(l.p[0][0] - l.p[l.p.length - 1][0], l.p[0][1] - l.p[l.p.length - 1][1]) * mpp < 20;
+    for (const l of T.st.lines) {
+      if (l.k !== "bm" || l.p.length < 2 || isLoop(l)) continue;
+      for (let i = 1; i < l.p.length; i++) {
+        const a = l.p[i - 1], b = l.p[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+        for (let k = 0; k < n; k++) {
+          const p = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n];
+          const ds = kindDist(p, "surf"); if (!isFinite(ds) || ds * mpp > 2000) continue;
+          th.push(ds);
+          const dz = kindDist(p, "bz"); if (isFinite(dz) && dz < ds) bz.push(dz / ds);
+        }
+      }
+    }
+    const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
+    const out = [];
+    if (th.length) out.push(`espessura do epitélio ≈ ${Math.round(med(th) * mpp)} µm`);
+    if (bz.length) out.push(`camada basal ≈ ${Math.round(100 * med(bz))}% da espessura`);
+    const loops = T.st.lines.filter((l) => l.k === "bm" && isLoop(l));
+    if ((T.st.pap.length || loops.length) && th.length) {
+      const T0 = med(th);
+      const tips = T.st.pap.concat(loops.map((l) => l.p.reduce((b, q) => (kindDist(q, "surf") < kindDist(b, "surf") ? q : b), l.p[0])));
+      const hs = tips.map((q) => { const ds = kindDist(q, "surf"); return isFinite(ds) ? Math.max(0, 1 - ds / T0) : NaN; }).filter((x) => isFinite(x));
+      if (hs.length) out.push(`papila mais alta ≈ ${Math.round(100 * Math.max(...hs))}% da espessura (${hs.length} papilas)`);
+    }
+    const nd = {}; T.st.dots.forEach((q) => { nd[q[2]] = (nd[q[2]] || 0) + 1; });
+    const nl = {}; T.st.lines.forEach((l) => { if (l.p.length > 1) nl[l.k] = (nl[l.k] || 0) + 1; });
+    const parts = Object.entries(nl).map(([k, v]) => `${v} ${TNAME[k]}`).concat(Object.entries(nd).map(([k, v]) => `${v} ${k === "lp" ? "córion" : k === "epi" ? "queratinócitos" : k === "muscle" ? "músculo" : k === "rbc" ? "eritrócitos" : k === "squam" ? "pavimentosas granulares" : "outro"}`));
+    $("tMeasure").textContent = (out.length ? out.join(" · ") : "Desenha superfície e membrana basal para medir a espessura; o limite da camada basal dá a % basal.") +
+      (parts.length ? ` — ${parts.join(", ")}` : "");
+  }
+  function tDraw() {
+    const f = T.cur; if (!f) return;
+    const svg = $("tSvg"); svg.textContent = "";
+    const rect = $("tWrap").getBoundingClientRect(), sc = rect.width ? f.w / rect.width : 4;
+    const loc = (q) => `${q[0] - f.x0},${q[1] - f.y0}`;
+    const add = (tag, at) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); svg.append(e); return e; };
+    for (const g of F.list) {                                         // exhaustive fields inside this region, for context
+      if (g.s !== f.s || g.x0 + g.w < f.x0 || g.x0 > f.x0 + f.w || g.y0 + g.h < f.y0 || g.y0 > f.y0 + f.h) continue;
+      add("rect", { x: g.x0 - f.x0, y: g.y0 - f.y0, width: g.w, height: g.h, fill: "none", stroke: "#000", "stroke-width": "3", "vector-effect": "non-scaling-stroke", opacity: "0.6" });
+      add("rect", { x: g.x0 - f.x0, y: g.y0 - f.y0, width: g.w, height: g.h, fill: "none", stroke: "#fff", "stroke-width": "1.5", "stroke-dasharray": "6 4", "vector-effect": "non-scaling-stroke" });
+    }
+    if (T.showKer) {
+      const K = T.ker[f.id];
+      if (K === undefined) { T.ker[f.id] = null; fetch(`t1/kerat/${f.id}.json`).then((r) => r.json()).then((j) => { T.ker[f.id] = j; tDraw(); }).catch(() => { T.ker[f.id] = []; }); }
+      else if (K) for (const q of K) add("circle", { cx: q[0] - f.x0, cy: q[1] - f.y0, r: 2.2 * sc, fill: "#00e676", stroke: "#000", "stroke-width": "0.5", "vector-effect": "non-scaling-stroke", opacity: "0.85" });
+    }
+    if (T.showModel) for (const q of f.model || []) {
+      const h = 3.5 * sc; add("rect", { x: q[0] - f.x0 - h, y: q[1] - f.y0 - h, width: 2 * h, height: 2 * h, fill: "#f2b705", stroke: "#000", "stroke-width": "0.6", "vector-effect": "non-scaling-stroke" });
+    }
+    if (f.prop && !T.st.acc) {
+      for (const l of f.prop.lines || []) add("polyline", { points: l.p.map(loc).join(" "), fill: "none", stroke: TCOL[l.k], "stroke-width": "2.5", "stroke-dasharray": "7 5", "vector-effect": "non-scaling-stroke", opacity: "0.9" });
+      for (const q of f.prop.dots || []) add("circle", { cx: q[0] - f.x0, cy: q[1] - f.y0, r: 5 * sc, fill: "none", stroke: TCOL[q[2]], "stroke-width": "2", "stroke-dasharray": "3 2", "vector-effect": "non-scaling-stroke" });
+    }
+    T.st.lines.forEach((l, i) => {
+      const pts = l.p.map(loc).join(" "), cur = i === T.drawing, sel = i === T.sel;
+      add("polyline", { points: pts, fill: "none", stroke: "rgba(0,0,0,.65)", "stroke-width": sel ? "7" : "5", "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" });
+      add("polyline", { points: pts, fill: "none", stroke: TCOL[l.k], "stroke-width": sel ? "4.5" : cur ? "3.2" : "2.6", "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" });
+      if (cur || sel || T.mode === "edit") for (const q of l.p) add("circle", { cx: q[0] - f.x0, cy: q[1] - f.y0, r: (cur ? 4.5 : 4) * sc, fill: TCOL[l.k], stroke: "#000", "stroke-width": "1", "vector-effect": "non-scaling-stroke" });
+    });
+    for (const q of T.st.dots) add("circle", { cx: q[0] - f.x0, cy: q[1] - f.y0, r: 5 * sc, fill: TCOL[q[2]], stroke: "#000", "stroke-width": "1.2", "vector-effect": "non-scaling-stroke" });
+    for (const q of T.st.pap) {
+      const x = q[0] - f.x0, y = q[1] - f.y0, h = 6 * sc;
+      add("polygon", { points: `${x},${y - h} ${x + h},${y} ${x},${y + h} ${x - h},${y}`, fill: "#111", stroke: "#fff", "stroke-width": "1.5", "vector-effect": "non-scaling-stroke" });
+    }
+    const mpp = tMpp(f);
+    $("tInfo").textContent = `${f.s} · ${Math.round(f.w * mpp)} × ${Math.round(f.h * mpp)} µm${f.why === "peak" ? " · centrada no pico do modelo" : ""}`;
+    $("tEnd").disabled = T.drawing < 0; $("tDelLine").disabled = T.sel < 0; $("tGlueSel").disabled = T.sel < 0; $("tUndo").disabled = !T.hist.length;
+    tMeasure();
+  }
+  function tGradesUi() {
+    document.querySelectorAll("#tGrades .seg").forEach((sg) => {
+      const k = sg.dataset.g;
+      sg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(String(T.st.g[k]) === b.dataset.v)));
+    });
+  }
+  function tGrade(k, v) {
+    T.st.g[k] = String(T.st.g[k]) === v ? null : (isNaN(+v) ? v : +v);
+    if (k === "disG" && (v === "0" || v === "na") && T.st.g.disG !== null) { T.st.g.disS = v === "0" ? 0 : null; T.st.g.disZ = null; }
+    tGradesUi(); tChanged();
+  }
+  function tRec(st) {
+    tEndLine();
+    return { st, lines: T.st.lines, dots: T.st.dots, pap: T.st.pap, g: T.st.g, note: ($("tNote").value || "").trim().slice(0, 300), acc: T.st.acc,
+             t: Date.now(), ms: Math.round(performance.now() - T.shownAt) };
+  }
+  function tDone() {
+    const f = T.cur; if (!f) return;
+    const miss = [];
+    if (!T.st.lines.some((l) => l.k === "surf" && l.p.length > 1)) miss.push("superfície");
+    if (!T.st.lines.some((l) => l.k === "bm" && l.p.length > 1)) miss.push("membrana basal");
+    if (T.st.g.disG === null) miss.push("grau de espongiose");
+    if (miss.length && T.warned !== f.id) { T.warned = f.id; tStatus(`Falta: ${miss.join(", ")}. Carrega outra vez em «Concluir» para guardar assim mesmo.`, true); return; }
+    T.warned = null;
+    tPersist(f, tRec("done")); T.back.push(f); tNext();
+  }
+  function tSkip() { const f = T.cur; if (!f) return; tPersist(f, tRec("skip")); T.back.push(f); tNext(); }
+  function tPrev() { const f = T.back.pop(); if (f) tOpen(f); }
+  function tZoom() {
+    T.zoom = T.zoom >= 3 ? 1 : T.zoom + 1;
+    $("tWrap").style.width = `${100 * T.zoom}%`; $("tZoom").textContent = `Ampliar ×${T.zoom}`;
+    setTimeout(tDraw, 30);
+  }
+  async function tBoot() {
+    for (const r of S.m.tissueRounds || []) {
+      try {
+        const fs = await (await fetch(r.file)).json();
+        fs.forEach((f) => { f.r = r.id; T.list.push(f); T.byId.set(f.id, f); });
+      } catch (e) {}
+    }
+    if (!T.list.length) return;
+    $("tabTissue").hidden = false;
+    tLoadLocal(); tCounts(); tSetMode("surf"); tNext();
+  }
+
+  // ---- wiring ----
+  document.querySelectorAll("#decide .d").forEach((b) => b.addEventListener("click", () => decide(b.dataset.l)));
+  $("undoBtn").addEventListener("click", undo);
+  $("otherBtn").addEventListener("click", () => decide("unsure"));
+  document.querySelectorAll("#qBar .d").forEach((b) => b.addEventListener("click", () => decide(b.dataset.q)));
+  $("qUnsure").addEventListener("click", () => decide("unsure"));
+  $("qDraw").addEventListener("click", () => qSetDraw(!S.drawMode));
+  $("qSave").addEventListener("click", qSave);
+  $("qClear").addEventListener("click", qClear);
+  document.querySelectorAll("#qKind .tool").forEach((b) => b.addEventListener("click", () => decide("kind", { kind: b.dataset.kind })));
+  document.querySelectorAll("#subGrid .s").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.s === "other") openOther(); else chooseSub(b.dataset.s);
+  }));
+  $("subSkip").addEventListener("click", skipSub);
+  $("subForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const txt = $("subText").value.trim().slice(0, 160);
+    if (!txt) { $("subText").focus(); return; }
+    chooseSub("other", txt);
+  });
+  $("ctxBtn").addEventListener("click", () => setCtx(!S.ctx));
+  $("ringBtn").addEventListener("click", () => setRing(!S.ring));
+  $("tabReview").addEventListener("click", () => setView("review"));
+  $("tabSlides").addEventListener("click", () => setView("slides"));
+  $("modeModel").addEventListener("click", () => setSlideMode("model"));
+  $("tabFields").addEventListener("click", () => setView("fields"));
+  $("tabTissue").addEventListener("click", () => setView("tissue"));
+  document.querySelectorAll("#tModes .tm").forEach((b) => b.addEventListener("click", () => tSetMode(b.dataset.m)));
+  document.querySelectorAll("#tGrades .seg button").forEach((b) => b.addEventListener("click", () => tGrade(b.parentElement.dataset.g, b.dataset.v)));
+  $("tWrap").addEventListener("click", tClick);
+  $("tWrap").addEventListener("pointerdown", tDown);
+  $("tWrap").addEventListener("pointermove", tMove);
+  $("tWrap").addEventListener("pointerup", tUp);
+  $("tWrap").addEventListener("pointercancel", tUp);
+  $("tEnd").addEventListener("click", tEndLine);
+  $("tDelLine").addEventListener("click", tDelLine);
+  $("tGlue").addEventListener("click", () => { T.glue = !T.glue; $("tGlue").setAttribute("aria-pressed", String(T.glue)); });
+  $("tGlueSel").addEventListener("click", () => { if (T.sel >= 0 && tGlueLine(T.st.lines[T.sel], true)) tChanged(); });
+  $("tUndo").addEventListener("click", tUndo);
+  $("tZoom").addEventListener("click", tZoom);
+  $("tModel").addEventListener("click", () => { T.showModel = !T.showModel; $("tModel").setAttribute("aria-pressed", String(T.showModel)); tDraw(); });
+  $("tAccept").addEventListener("click", tAccept);
+  $("tKer").addEventListener("click", () => { T.showKer = !T.showKer; $("tKer").setAttribute("aria-pressed", String(T.showKer)); tDraw(); });
+  $("tDone").addEventListener("click", tDone);
+  $("tSkip").addEventListener("click", tSkip);
+  $("tPrev").addEventListener("click", tPrev);
+  $("tNote").addEventListener("input", () => { if (T.st) { T.st.note = $("tNote").value; tChanged(); } });
+  $("fWrap").addEventListener("click", fTap);
+  $("fDone").addEventListener("click", fDone);
+  $("fUndo").addEventListener("click", fUndo);
+  $("fSkip").addEventListener("click", fSkip);
+  $("fPrev").addEventListener("click", fPrev);
+  $("fZoom").addEventListener("click", () => fZoom(!F.zoom));
+  $("modeReview").addEventListener("click", () => setSlideMode("review"));
+  try { const sm = localStorage.getItem("eosReview.slideMode"); if (sm === "review") { S.slideMode = "review"; } } catch (_) {}
+  window.addEventListener("resize", () => { sizeScale(); drawDots(); if (S.view === "tissue") tDraw(); });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const k = ev.key.toLowerCase();
+    if (S.view === "tissue") {
+      const tag = (ev.target && ev.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (k === "enter") tEndLine(); else if (k === "g" && T.sel >= 0) { if (tGlueLine(T.st.lines[T.sel], true)) tChanged(); } else if (k === "z" || k === "backspace") tUndo(); else if (k === "escape") { tEndLine(); T.sel = -1; tDraw(); } else return;
+      ev.preventDefault(); return;
+    }
+    if (S.view === "fields") {
+      if (k === "enter") fDone(); else if (k === "z" || k === "backspace") fUndo(); else if (k === "s") fSkip(); else if (k === "a") fZoom(!F.zoom); else return;
+      ev.preventDefault(); return;
+    }
+    if (S.view !== "review") return;
+    if (S.subFor) {
+      const tag = (ev.target && ev.target.tagName) || "";
+      if (tag === "INPUT") { if (k === "escape") { $("subForm").hidden = true; ev.target.blur(); ev.preventDefault(); } return; }
+      const n = "1234567".indexOf(k);
+      if (n >= 0) { if (SUBKEYS[n] === "other") openOther(); else chooseSub(SUBKEYS[n]); }
+      else if (k === "enter" || k === " " || k === "escape" || k === "0") skipSub();
+      else if (k === "z" || k === "backspace") undo();
+      else if (k === "c") setCtx(!S.ctx);
+      else if (k === "r") setRing(!S.ring);
+      else return;
+      ev.preventDefault(); return;
+    }
+    if (S.cur && S.cur.q) {
+      const ed = S.cur.q === "line" && Array.isArray(S.cur.line);
+      if (ed && k === "d") qSetDraw(!S.drawMode);
+      else if (ed && k === "enter" && S.fixPts) qSave();
+      else if (ed && k === "escape") { qClear(); qSetDraw(false); }
+      else if (ed && "3457".includes(k) && k.length === 1) decide("kind", { kind: { 3: "surf", 4: "bm", 5: "bz", 7: "none" }[k] });
+      else if (k === "1") decide("yes"); else if (k === "2") decide("no"); else if (k === "6" || k === "u") decide("unsure");
+      else if (k === "z" || k === "backspace") undo(); else if (k === "c") setCtx(!S.ctx); else if (k === "r") setRing(!S.ring); else return;
+      ev.preventDefault(); return;
+    }
+    if (k === "1" || k === "j") decide("eos");
+    else if (k === "2" || k === "k") decide("not");
+    else if (k === "3" || k === "l") decide("gran_cell");
+    else if (k === "4") decide("gran_free");
+    else if (k === "5") decide("fewgran");
+    else if (k === "6" || k === "u") decide("unsure");
+    else if (k === "z" || k === "backspace") undo();
+    else if (k === "c") setCtx(!S.ctx);
+    else if (k === "r") setRing(!S.ring);
+    else return;
+    ev.preventDefault();
+  });
+  boot();
+})();
+</script>

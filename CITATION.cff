@@ -5,9 +5,12 @@ title: "PathRounds: a pathologist-in-the-loop review harness built as a Claude a
 version: 0.1.0
 date-released: 2026-10-15
 license: MIT
+repository-code: "https://github.com/actimeliano/pathrounds"
 authors:
   - family-names: "Ramos Pereira De Melo"
     given-names: "Daniel"
+    affiliation: "Synlab Portugal"
+    email: "drpmdanny@gmail.com"
 abstract: >-
   PathRounds is a review harness for pathology AI: a single-file review page (crop decisions, yes/no checks with
   editable lines, exhaustive fields marked blind to the model, tissue drawing and grading) that runs as a Claude

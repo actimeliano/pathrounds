@@ -57,6 +57,7 @@ overridden per language in `manifest.json` (`strings`, `questions`); the label *
 ## Quick start
 
 ```bash
+git clone https://github.com/actimeliano/pathrounds && cd pathrounds
 pip install -e .            # or: pip install -e ".[openslide,test]"
 python server/pathrounds_server.py examples/demo
 # open http://127.0.0.1:8765/  — type a reader name and start
