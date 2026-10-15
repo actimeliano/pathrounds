@@ -12,3 +12,7 @@ have to respect the constraints the harness already follows:
 
 Proposals are welcome as issues; please describe the component, what it measures or rewards, and how it avoids
 biasing the reference.
+
+## Power simulation
+
+`docs/supplement/power.py` and `power2.py` reproduce the sample-size simulation for the planned crossover study (accuracy on silent gold items, gamified vs plain page). Run with `python docs/supplement/power.py`.
