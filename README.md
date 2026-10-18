@@ -164,7 +164,9 @@ PATHROUNDS_E2E=1 NODE_PATH=$PWD/node_modules pytest tests/test_e2e.py
 
 If you use PathRounds, please cite it (see [`CITATION.cff`](CITATION.cff)):
 
-> Ramos Pereira De Melo D. *PathRounds: a pathologist-in-the-loop review harness built as a Claude artifact.* Version 0.1.0, 2026.
+> Ramos Pereira De Melo D. *PathRounds: a pathologist-in-the-loop review harness built as a Claude artifact.* Version 0.1.0, 2026. Zenodo. doi:[10.5281/zenodo.23396883](https://doi.org/10.5281/zenodo.23396883)
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23396883.svg)](https://doi.org/10.5281/zenodo.23396883)
 
 ## Acknowledgements
 

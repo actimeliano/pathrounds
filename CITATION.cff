@@ -6,6 +6,11 @@ version: 0.1.0
 date-released: 2026-10-15
 license: MIT
 repository-code: "https://github.com/actimeliano/pathrounds"
+doi: 10.5281/zenodo.23396883
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.23396883
+    description: "Zenodo archive of release v0.1.0"
 authors:
   - family-names: "Ramos Pereira De Melo"
     given-names: "Daniel"
