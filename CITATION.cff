@@ -6,10 +6,10 @@ version: 0.1.0
 date-released: 2026-10-15
 license: MIT
 repository-code: "https://github.com/actimeliano/pathrounds"
-doi: 10.5281/zenodo.23396883
+doi: 10.5281/zenodo.23396611
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.23396883
+    value: 10.5281/zenodo.23396611
     description: "Zenodo archive of release v0.1.0"
 authors:
   - family-names: "Ramos Pereira De Melo"
@@ -31,3 +31,12 @@ keywords:
   - active learning
   - Horvitz-Thompson
   - eosinophilic oesophagitis
+references:
+  - type: article
+    title: "PathRounds: building cell-level reference standards with one or several pathologists from a single Claude artifact"
+    authors:
+      - family-names: "Ramos Pereira De Melo"
+        given-names: "Daniel"
+    year: 2026
+    doi: 10.5281/zenodo.23396883
+    notes: "Preprint that describes the software"
